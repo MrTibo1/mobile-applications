@@ -6,14 +6,30 @@ import { Text } from '../primitives/Text';
 
 interface TaskDueSoonSummaryProps {
   tasks: HouseholdTask[];
+  /** Id of the signed-in member, used to count the due-soon tasks assigned to them (Story_004). */
+  currentUserId: string;
 }
 
-export function TaskDueSoonSummary({ tasks }: TaskDueSoonSummaryProps) {
-  const dueSoonCount = tasks.filter((task) => {
-    if (task.isCompleted || !task.deadline) return false;
-    const daysLeft = daysUntilDeadline(task.deadline);
-    return daysLeft !== null && daysLeft >= 0 && daysLeft <= 3;
-  }).length;
+/**
+ * A task is "due soon" when it is not completed and its due date is today through the next
+ * 3 days. Overdue tasks and tasks without a due date are not due soon.
+ * Single definition shared by both counts in the summary so they always agree
+ * (Story_004, BR-ASSIGN-008).
+ */
+function isDueSoon(task: HouseholdTask): boolean {
+  if (task.isCompleted || !task.deadline) return false;
+  const daysLeft = daysUntilDeadline(task.deadline);
+  return daysLeft !== null && daysLeft >= 0 && daysLeft <= 3;
+}
+
+/**
+ * Shows how many tasks are due soon and how many of those are assigned to the signed-in
+ * member ("N assigned to you"), Story_004 / DEC-009.
+ */
+export function TaskDueSoonSummary({ tasks, currentUserId }: TaskDueSoonSummaryProps) {
+  const dueSoonTasks = tasks.filter(isDueSoon);
+  const dueSoonCount = dueSoonTasks.length;
+  const assignedToYouCount = dueSoonTasks.filter((task) => task.assignedTo === currentUserId).length;
 
   return (
     <View style={styles.container} accessibilityRole="summary">
@@ -23,6 +39,7 @@ export function TaskDueSoonSummary({ tasks }: TaskDueSoonSummaryProps) {
       <View style={styles.copy}>
         <Text weight="bold">Due soon</Text>
         <Text color="#52606D">Today through the next 3 days</Text>
+        <Text size="sm" weight="medium" color="#176B5B">{assignedToYouCount} assigned to you</Text>
       </View>
       <Text weight="bold" color="#176B5B" style={styles.count}>{dueSoonCount}</Text>
     </View>

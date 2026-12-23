@@ -60,6 +60,7 @@ export interface Database {
           deadline: string | null;
           updated_by: string;
           is_completed: boolean;
+          assigned_to: string | null;
         };
         Insert: {
           id?: number;
@@ -69,6 +70,7 @@ export interface Database {
           deadline?: string | null;
           updated_by: string;
           is_completed?: boolean;
+          assigned_to?: string | null;
         };
         Update: {
           id?: number;
@@ -78,6 +80,7 @@ export interface Database {
           deadline?: string | null;
           updated_by?: string;
           is_completed?: boolean;
+          assigned_to?: string | null;
         };
         Relationships: [];
       };

@@ -1,3 +1,5 @@
+import { StyleSheet, View } from 'react-native';
+import { TaskAssigneePicker } from '../../src/components/tasks/TaskAssigneePicker';
 import { AddNewListEntryButton } from '../../src/components/common/AddNewListEntryButton';
 import { DatePickerField } from '../../src/components/common/DatePickerField';
 import { FeedbackMessage } from '../../src/components/common/FeedbackMessage';
@@ -19,7 +21,10 @@ export default function TasksScreen() {
   const {
     household,
     tasks,
+    members,
     deadline,
+    draftAssigneeId,
+    draftAssigneeName,
     isDraftActive,
     draftKey,
     isLoading,
@@ -32,9 +37,11 @@ export default function TasksScreen() {
     handleEditTask,
     handleToggleTask,
     handleUpdateTaskDeadline,
+    handleAssigneeChange,
     handleDeleteCompletedTasks,
     updateDraftMessage,
     updateDraftDeadline,
+    updateDraftAssignee,
   } = useTasksController(user);
 
   if (isLoading) return <PageLoadingState />;
@@ -48,7 +55,7 @@ export default function TasksScreen() {
 
   return (
     <PageContainer safeArea={false}>
-      <TaskDueSoonSummary tasks={tasks} />
+      <TaskDueSoonSummary tasks={tasks} currentUserId={user.id} />
       <Text size="xl" weight="bold">Tasks</Text>
       <Text color="#52606D">Shared to-do list for your household.</Text>
       <FeedbackMessage message={error} />
@@ -69,26 +76,40 @@ export default function TasksScreen() {
             onToggle={() => { void handleToggleTask(task); }}
             onEdit={(message) => handleEditTask(task, message)}
             onDeadlineChange={(value) => { void handleUpdateTaskDeadline(task, value); }}
+            members={members}
+            onAssigneeChange={(assigneeId) => { void handleAssigneeChange(task, assigneeId); }}
           />
         ))}
         {isDraftActive ? (
-          <NewListEntryRow
-            key={draftKey}
-            accessibilityLabel="New task"
-            placeholder="New task"
-            onDraftChange={updateDraftMessage}
-            onCommit={handleCommitNewTask}
-            disabled={!isOnline}
-            trailingAccessory={(focusInput) => (
-              <DatePickerField
-                label="Optional due date"
-                value={deadline}
-                compact
-                onChange={updateDraftDeadline}
-                onClose={focusInput}
+          <>
+            <NewListEntryRow
+              key={draftKey}
+              accessibilityLabel="New task"
+              placeholder="New task"
+              onDraftChange={updateDraftMessage}
+              onCommit={handleCommitNewTask}
+              disabled={!isOnline}
+              trailingAccessory={(focusInput) => (
+                <DatePickerField
+                  label="Optional due date"
+                  value={deadline}
+                  compact
+                  onChange={updateDraftDeadline}
+                  onClose={focusInput}
+                />
+              )}
+            />
+            <View style={styles.newTaskAssignee}>
+              <TaskAssigneePicker
+                members={members}
+                assigneeId={draftAssigneeId}
+                assigneeName={draftAssigneeName}
+                taskMessage="new task"
+                disabled={!isOnline}
+                onChange={updateDraftAssignee}
               />
-            )}
-          />
+            </View>
+          </>
         ) : null}
         <AddNewListEntryButton
           accessibilityLabel="Add new task"
@@ -99,3 +120,8 @@ export default function TasksScreen() {
     </PageContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  /** Lines the new-task assignee picker up with the task text (checkbox 26 + gap 10). */
+  newTaskAssignee: { paddingLeft: 36, paddingBottom: 8 },
+});

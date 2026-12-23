@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { HouseholdMember } from '../../services/householdService';
 import type { HouseholdTask } from '../../services/taskService';
+import { TaskAssigneePicker } from '../tasks/TaskAssigneePicker';
 import { TaskDueBadge } from '../tasks/TaskDueBadge';
 import { DatePickerField } from '../common/DatePickerField';
 import { EditableListText } from '../shopping/EditableListText';
@@ -11,6 +13,10 @@ interface HouseholdTaskCardProps {
   onToggle: () => void;
   onEdit: (message: string) => Promise<boolean>;
   onDeadlineChange: (deadline: string) => void;
+  /** Household members offered by the assignee picker (Story_001). */
+  members: HouseholdMember[];
+  /** Called with the chosen member id, or null to clear the assignee (Story_001). */
+  onAssigneeChange: (assigneeId: string | null) => void;
   disabled?: boolean;
 }
 
@@ -26,6 +32,8 @@ export function HouseholdTaskCard({
   onToggle,
   onEdit,
   onDeadlineChange,
+  members,
+  onAssigneeChange,
   disabled = false,
 }: HouseholdTaskCardProps) {
   return (
@@ -59,6 +67,14 @@ export function HouseholdTaskCard({
             />
           </View>
           <TaskDueBadge deadline={task.deadline} isCompleted={task.isCompleted} />
+          <TaskAssigneePicker
+            members={members}
+            assigneeId={task.assignedTo ?? null}
+            assigneeName={task.assignedToName ?? null}
+            taskMessage={task.message}
+            disabled={disabled}
+            onChange={onAssigneeChange}
+          />
           <Text size="sm" color="#69756F">
             Updated by {task.updatedByName} · {new Date(task.updatedAt).toLocaleString()}
           </Text>
