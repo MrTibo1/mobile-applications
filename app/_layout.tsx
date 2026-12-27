@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { subscribeToAuthChanges } from '../src/services/authService';
 import { useAuthStore } from '../src/state/useAuthStore';
+import { getErrorMessage } from '../src/utils/errors';
 
 export default function RootLayout() {
   const initialize = useAuthStore((state) => state.initialize);
@@ -32,7 +33,7 @@ export default function RootLayout() {
       unsubscribe = subscribeToAuthChanges(setUser);
     } catch (error) {
       useAuthStore.setState({
-        authError: error instanceof Error ? error.message : 'Unable to connect to Supabase.',
+        authError: getErrorMessage(error, 'Unable to connect to Supabase.'),
         isLoading: false,
       });
     }

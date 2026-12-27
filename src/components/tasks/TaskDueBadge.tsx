@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface TaskDueBadgeProps {
   deadline: string | null;
@@ -25,13 +26,13 @@ export function TaskDueBadge({ deadline, isCompleted }: TaskDueBadgeProps) {
 
   return (
     <View style={[styles.badge, isOverdue ? styles.overdue : styles.upcoming]}>
-      <Text size="sm" weight="bold" color={isOverdue ? '#B42318' : '#8A4B08'}>{describeDueDate(daysLeft)}</Text>
+      <Text size="sm" weight="bold" tone={isOverdue ? 'danger' : 'warning'}>{describeDueDate(daysLeft)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  upcoming: { backgroundColor: '#FFF2CC' },
-  overdue: { backgroundColor: '#FEF3F2' },
+  upcoming: { backgroundColor: colors.warningSoft },
+  overdue: { backgroundColor: colors.dangerSoft },
 });

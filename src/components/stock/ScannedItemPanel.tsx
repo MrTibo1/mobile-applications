@@ -5,6 +5,7 @@ import { StyledButton } from '../common/StyledButton';
 import { Text } from '../primitives/Text';
 import { QuantityAdjuster } from './QuantityAdjuster';
 import { StockLevelBadge } from './StockLevelBadge';
+import { colors } from '../../theme/colors';
 
 interface ScannedItemPanelProps {
   item: StockItem;
@@ -27,5 +28,5 @@ export function ScannedItemPanel({ item, disabled = false, onAdjust, onScanNext 
 }
 
 const styles = StyleSheet.create({
-  panel: { padding: 16, gap: 10, borderRadius: 14, backgroundColor: '#FFFFFF' },
+  panel: { padding: 16, gap: 10, borderRadius: 14, backgroundColor: colors.surface },
 });

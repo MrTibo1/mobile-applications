@@ -5,6 +5,7 @@ import {
   logout as logoutService,
 } from '../services/authService';
 import type { User } from '../types/User';
+import { getErrorMessage } from '../utils/errors';
 
 interface AuthState {
   user: User | null;
@@ -27,7 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const user = await getCurrentUser();
       set({ user, isAuthenticated: user !== null, isLoading: false, authError: null });
     } catch (error) {
-      set({ isLoading: false, authError: error instanceof Error ? error.message : 'Unable to restore session.' });
+      set({ isLoading: false, authError: getErrorMessage(error, 'Unable to restore session.') });
     }
   },
   setUser: (user) => set({ user, isAuthenticated: user !== null, isLoading: false, authError: null }),

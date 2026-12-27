@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { StorageLocation } from '../../services/storageLocationService';
 import { Text } from '../primitives/Text';
 import { NewLocationForm } from './NewLocationForm';
+import { colors } from '../../theme/colors';
 
 interface LocationPickerProps {
   locations: StorageLocation[];
@@ -28,7 +29,7 @@ function LocationChip({ label, isSelected, disabled, onPress }: LocationChipProp
       accessibilityRole="radio"
       accessibilityState={{ checked: isSelected, disabled }}
     >
-      <Text size="sm" weight="medium" color={isSelected ? '#FFFFFF' : '#29443B'}>{label}</Text>
+      <Text size="sm" weight="medium" tone={isSelected ? 'inverse' : 'secondary'}>{label}</Text>
     </Pressable>
   );
 }
@@ -76,7 +77,7 @@ export function LocationPicker({
           disabled={disabled}
           accessibilityRole="button"
         >
-          <Text size="sm" weight="medium" color="#176B5B">+ New location</Text>
+          <Text size="sm" weight="medium" tone="primary">+ New location</Text>
         </Pressable>
       )}
     </View>
@@ -86,8 +87,8 @@ export function LocationPicker({
 const styles = StyleSheet.create({
   container: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, backgroundColor: '#E9EFEB' },
-  selectedChip: { backgroundColor: '#176B5B' },
+  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.neutralSoft },
+  selectedChip: { backgroundColor: colors.primary },
   addButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center' },
   disabled: { opacity: 0.6 },
 });

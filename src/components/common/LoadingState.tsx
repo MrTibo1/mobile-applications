@@ -1,4 +1,5 @@
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { colors } from '../../theme/colors';
 
 interface LoadingStateProps {
   inline?: boolean;
@@ -7,12 +8,12 @@ interface LoadingStateProps {
 export function LoadingState({ inline = false }: LoadingStateProps) {
   return (
     <View style={[styles.container, inline && styles.inline]}>
-      <ActivityIndicator size="large" color="#176B5B" />
+      <ActivityIndicator size="large" color={colors.primary} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F6F8F6' },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   inline: { flex: 1, minHeight: 220, backgroundColor: 'transparent' },
 });

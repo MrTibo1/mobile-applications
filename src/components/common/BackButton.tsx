@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface BackButtonProps {
   label: string;
@@ -15,8 +16,8 @@ export function BackButton({ label, onPress }: BackButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={`Back to ${label.toLowerCase()}`}
     >
-      <Ionicons name="arrow-back" size={18} color="#176B5B" />
-      <Text weight="medium" color="#176B5B">{label}</Text>
+      <Ionicons name="arrow-back" size={18} color={colors.primary} />
+      <Text weight="medium" tone="primary">{label}</Text>
     </Pressable>
   );
 }

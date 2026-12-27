@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
 import { Dialog } from './Dialog';
+import { colors } from '../../theme/colors';
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -24,7 +25,7 @@ export function ConfirmDialog({
     <Dialog visible={visible} title={title} description={message} onClose={onCancel}>
       <View style={styles.actions}>
         <Pressable style={styles.cancelButton} onPress={onCancel} accessibilityRole="button">
-          <Text weight="medium" color="#52606D">Cancel</Text>
+          <Text weight="medium" tone="muted">Cancel</Text>
         </Pressable>
         <Pressable
           style={styles.deleteButton}
@@ -33,7 +34,7 @@ export function ConfirmDialog({
           accessibilityRole="button"
           accessibilityState={{ disabled }}
         >
-          <Text weight="bold" color="#FFFFFF">Delete</Text>
+          <Text weight="bold" tone="inverse">Delete</Text>
         </Pressable>
       </View>
     </Dialog>
@@ -43,5 +44,5 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
   cancelButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
-  deleteButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#B42318' },
+  deleteButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: colors.danger },
 });

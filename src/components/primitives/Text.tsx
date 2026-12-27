@@ -1,11 +1,12 @@
 import { Text as RNText, StyleSheet, type StyleProp, type TextStyle } from 'react-native';
+import { textTones, type TextTone } from '../../theme/colors';
 
 interface TextProps {
   style?: StyleProp<TextStyle>;
   children: React.ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   weight?: 'normal' | 'medium' | 'bold';
-  color?: string;
+  tone?: TextTone;
   align?: 'left' | 'center' | 'right';
   numberOfLines?: number;
 }
@@ -14,7 +15,7 @@ export function Text({
   children,
   size = 'md',
   weight = 'normal',
-  color,
+  tone = 'default',
   align = 'left',
   numberOfLines,
   style,
@@ -22,11 +23,9 @@ export function Text({
   return (
     <RNText
       style={[
-        styles.base,
         styles[size],
         styles[weight],
-        { textAlign: align },
-        color !== undefined && { color },
+        { textAlign: align, color: textTones[tone] },
         style,
       ]}
       numberOfLines={numberOfLines}
@@ -37,9 +36,6 @@ export function Text({
 }
 
 const styles = StyleSheet.create({
-  base: {
-    color: '#182722',
-  },
   sm: { fontSize: 13, lineHeight: 18 },
   md: { fontSize: 15, lineHeight: 22 },
   lg: { fontSize: 17, lineHeight: 24 },

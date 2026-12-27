@@ -2,6 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface DialogProps extends PropsWithChildren {
   visible?: boolean;
@@ -29,11 +30,11 @@ export function Dialog({
           <View style={styles.header}>
             <View style={styles.heading}>
               <Text size="lg" weight="bold">{title}</Text>
-              {description ? <Text color="#52606D">{description}</Text> : null}
+              {description ? <Text tone="muted">{description}</Text> : null}
             </View>
             {closeLabel ? (
               <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel={closeLabel}>
-                <Ionicons name="close" size={24} color="#52606D" />
+                <Ionicons name="close" size={24} color={colors.textMuted} />
               </Pressable>
             ) : null}
           </View>
@@ -45,8 +46,8 @@ export function Dialog({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(24, 39, 34, 0.42)', justifyContent: 'center', alignItems: 'center', padding: 16 },
-  dialog: { width: '100%', maxWidth: 400, padding: 22, gap: 16, borderRadius: 14, backgroundColor: '#FFFFFF', elevation: 8, shadowColor: '#182722', shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'center', alignItems: 'center', padding: 16 },
+  dialog: { width: '100%', maxWidth: 400, padding: 22, gap: 16, borderRadius: 14, backgroundColor: colors.surface, elevation: 8, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   heading: { flex: 1, gap: 6 },
 });

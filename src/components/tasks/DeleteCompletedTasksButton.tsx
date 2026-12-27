@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface DeleteCompletedTasksButtonProps {
   completedTaskCount: number;
@@ -36,9 +37,9 @@ export function DeleteCompletedTasksButton({
         accessibilityLabel={`Delete ${completedTaskCount} completed tasks`}
       >
         {isDeleting
-          ? <ActivityIndicator size="small" color="#B42318" />
-          : <Ionicons name="trash-outline" size={17} color="#B42318" />}
-        <Text size="sm" weight="medium" color="#B42318">
+          ? <ActivityIndicator size="small" color={colors.danger} />
+          : <Ionicons name="trash-outline" size={17} color={colors.danger} />}
+        <Text size="sm" weight="medium" tone="danger">
           {isDeleting ? 'Deleting…' : `Delete completed (${completedTaskCount})`}
         </Text>
       </Pressable>
@@ -56,6 +57,6 @@ export function DeleteCompletedTasksButton({
 }
 
 const styles = StyleSheet.create({
-  trigger: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: '#FEF3F2' },
+  trigger: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
   disabled: { opacity: 0.6 },
 });

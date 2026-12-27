@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Switch, StyleSheet, View } from 'react-native';
 import { getReceiveInvitesPreference, setReceiveInvitesPreference } from '../../services/householdService';
-import { reportNetworkFailure, useNetworkStatus } from '../../hooks/useNetworkStatus';
+import { reportNetworkFailure } from '../../hooks/useNetworkStatus';
+import { useOnlineAction } from '../../hooks/useOnlineAction';
+import { getErrorMessage } from '../../utils/errors';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 export function ReceiveInvitesPreference() {
-  const isOnline = useNetworkStatus();
+  const { isOnline, isBusy, error, setError, run } = useOnlineAction();
   const [enabled, setEnabled] = useState(true);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -18,27 +20,19 @@ export function ReceiveInvitesPreference() {
       })
       .catch((loadError: unknown) => {
         reportNetworkFailure(loadError);
-        if (active) setError(loadError instanceof Error ? loadError.message : 'Unable to load invite preferences.');
+        if (active) setError(getErrorMessage(loadError, 'Unable to load invite preferences.'));
       })
       .finally(() => {
         if (active) setIsLoading(false);
       });
 
     return () => { active = false; };
-  }, []);
+  }, [setError]);
 
   const handleChange = async (value: boolean) => {
-    if (!isOnline) return;
-    const previousValue = enabled;
     setEnabled(value);
-    setError('');
-    try {
-      await setReceiveInvitesPreference(value);
-    } catch (saveError) {
-      reportNetworkFailure(saveError);
-      setEnabled(previousValue);
-      setError(saveError instanceof Error ? saveError.message : 'Unable to update invite preferences.');
-    }
+    const isSaved = await run(() => setReceiveInvitesPreference(value), 'Unable to update invite preferences.');
+    if (!isSaved) setEnabled(!value);
   };
 
   return (
@@ -46,18 +40,18 @@ export function ReceiveInvitesPreference() {
       <View style={styles.row}>
         <View style={styles.copy}>
           <Text weight="bold">Receive household invitations</Text>
-          <Text size="sm" color="#52606D">You can change this setting at any time.</Text>
+          <Text size="sm" tone="muted">You can change this setting at any time.</Text>
         </View>
         <Switch
           value={enabled}
           onValueChange={handleChange}
-          disabled={isLoading || !isOnline}
+          disabled={isLoading || isBusy || !isOnline}
           accessibilityLabel="Receive household invitations"
-          trackColor={{ false: '#CBD2D9', true: '#8FC5B9' }}
-          thumbColor={enabled ? '#176B5B' : '#F4F4F5'}
+          trackColor={{ false: colors.switchOff, true: colors.switchOn }}
+          thumbColor={enabled ? colors.primary : colors.switchThumbOff}
         />
       </View>
-      {error ? <Text size="sm" color="#B42318">{error}</Text> : null}
+      {error ? <Text size="sm" tone="danger">{error}</Text> : null}
     </View>
   );
 }

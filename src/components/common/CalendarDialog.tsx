@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { parseDateKey, toDateKey } from '../../utils/date';
 import { Text } from '../primitives/Text';
 import { Dialog } from './Dialog';
+import { colors } from '../../theme/colors';
 
 interface CalendarDialogProps {
   title: string;
@@ -51,7 +52,7 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
         accessibilityLabel={date.toLocaleDateString()}
         accessibilityState={{ selected: isSelected }}
       >
-        <Text size="sm" weight={isSelected ? 'bold' : 'normal'} color={isSelected ? '#FFFFFF' : '#17312B'}>
+        <Text size="sm" weight={isSelected ? 'bold' : 'normal'} tone={isSelected ? 'inverse' : 'default'}>
           {date.getDate()}
         </Text>
       </Pressable>
@@ -67,7 +68,7 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
           accessibilityRole="button"
           accessibilityLabel="Previous month"
         >
-          <Ionicons name="chevron-back" size={20} color="#17312B" />
+          <Ionicons name="chevron-back" size={20} color={colors.text} />
         </Pressable>
         <Text weight="bold">{visibleMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</Text>
         <Pressable
@@ -76,13 +77,13 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
           accessibilityRole="button"
           accessibilityLabel="Next month"
         >
-          <Ionicons name="chevron-forward" size={20} color="#17312B" />
+          <Ionicons name="chevron-forward" size={20} color={colors.text} />
         </Pressable>
       </View>
 
       <View style={styles.calendar}>
         <View style={styles.weekRow}>
-          {WEEK_DAYS.map((day) => <Text key={day} size="sm" color="#69756F" style={styles.weekDay}>{day}</Text>)}
+          {WEEK_DAYS.map((day) => <Text key={day} size="sm" tone="subtle" style={styles.weekDay}>{day}</Text>)}
         </View>
         {getMonthWeeks(year, month).map((week, index) => (
           <View key={index} style={styles.weekRow}>{week.map(renderDay)}</View>
@@ -91,11 +92,11 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
 
       <View style={styles.footer}>
         <Pressable onPress={() => onConfirm('')} accessibilityRole="button">
-          <Text weight="medium" color="#176B5B">Clear</Text>
+          <Text weight="medium" tone="primary">Clear</Text>
         </Pressable>
         <View style={styles.footerActions}>
           <Pressable style={styles.cancelButton} onPress={onClose} accessibilityRole="button">
-            <Text weight="medium" color="#52606D">Cancel</Text>
+            <Text weight="medium" tone="muted">Cancel</Text>
           </Pressable>
           <Pressable
             style={[styles.confirmButton, !selectedDate && styles.disabledButton]}
@@ -103,7 +104,7 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
             disabled={!selectedDate}
             accessibilityRole="button"
           >
-            <Text weight="bold" color="#FFFFFF">Done</Text>
+            <Text weight="bold" tone="inverse">Done</Text>
           </Pressable>
         </View>
       </View>
@@ -113,16 +114,16 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
 
 const styles = StyleSheet.create({
   monthNavigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthButton: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3F7F5' },
+  monthButton: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceTint },
   calendar: { gap: 4 },
   weekRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   weekDay: { flex: 1, textAlign: 'center' },
   dayCell: { flex: 1, aspectRatio: 1, minHeight: 36, maxHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
-  today: { borderWidth: 1, borderColor: '#176B5B' },
-  selectedDay: { backgroundColor: '#176B5B', borderColor: '#176B5B' },
+  today: { borderWidth: 1, borderColor: colors.primary },
+  selectedDay: { backgroundColor: colors.primary, borderColor: colors.primary },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   footerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cancelButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 12 },
-  confirmButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#176B5B' },
+  confirmButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: colors.primary },
   disabledButton: { opacity: 0.45 },
 });

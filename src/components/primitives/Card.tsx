@@ -1,4 +1,5 @@
 import { View, Pressable, StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
 
 interface CardProps {
   children: React.ReactNode;
@@ -26,7 +27,7 @@ export function Card({ children, onPress, variant = 'section' }: CardProps) {
 const styles = StyleSheet.create({
   base: { gap: 10 },
   section: {},
-  listItem: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE4E0' },
-  callout: { padding: 14, borderRadius: 10, backgroundColor: '#FEF3F2' },
+  listItem: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
+  callout: { padding: 14, borderRadius: 10, backgroundColor: colors.dangerSoft },
   pressed: { opacity: 0.72 },
 });

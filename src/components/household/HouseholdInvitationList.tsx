@@ -4,6 +4,7 @@ import type { PendingHouseholdInvite } from '../../services/householdService';
 import { ListGroup } from '../common/ListGroup';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface HouseholdInvitationListProps {
   invites: PendingHouseholdInvite[];
@@ -29,10 +30,10 @@ export function HouseholdInvitationList({
             <View style={styles.row}>
               <View style={styles.details}>
                 <Text weight="bold">{invite.householdName}</Text>
-                <Text size="sm" color="#52606D">
+                <Text size="sm" tone="muted">
                   Invited by {invite.inviterUsername} ({invite.inviterEmail})
                 </Text>
-                <Text size="sm" color="#52606D">
+                <Text size="sm" tone="muted">
                   Invited {new Date(invite.createdAt).toLocaleDateString()}
                 </Text>
               </View>
@@ -46,8 +47,8 @@ export function HouseholdInvitationList({
                   accessibilityState={{ disabled: disabled || workingInviteId !== null, busy: workingInviteId === invite.inviteId }}
                 >
                   {workingInviteId === invite.inviteId
-                    ? <ActivityIndicator size="small" color="#176B5B" />
-                    : <Ionicons name="checkmark" size={22} color="#176B5B" />}
+                    ? <ActivityIndicator size="small" color={colors.primary} />
+                    : <Ionicons name="checkmark" size={22} color={colors.primary} />}
                 </Pressable>
                 <Pressable
                   style={styles.action}
@@ -58,8 +59,8 @@ export function HouseholdInvitationList({
                   accessibilityState={{ disabled: disabled || workingInviteId !== null, busy: workingInviteId === invite.inviteId }}
                 >
                   {workingInviteId === invite.inviteId
-                    ? <ActivityIndicator size="small" color="#52606D" />
-                    : <Ionicons name="close" size={22} color="#52606D" />}
+                    ? <ActivityIndicator size="small" color={colors.textMuted} />
+                    : <Ionicons name="close" size={22} color={colors.textMuted} />}
                 </Pressable>
               </View>
             </View>
@@ -78,9 +79,9 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#EDF2EF',
+    backgroundColor: colors.neutralFaint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  acceptAction: { backgroundColor: '#E6F0EB' },
+  acceptAction: { backgroundColor: colors.primarySoft },
 });

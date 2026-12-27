@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface FeedbackMessageProps {
   message: string;
@@ -11,13 +12,13 @@ export function FeedbackMessage({ message, tone = 'error' }: FeedbackMessageProp
 
   return (
     <View style={[styles.container, styles[tone]]} accessibilityRole="alert">
-      <Text size="sm" color={tone === 'error' ? '#B42318' : '#176B5B'}>{message}</Text>
+      <Text size="sm" tone={tone === 'error' ? 'danger' : 'primary'}>{message}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
-  error: { backgroundColor: '#FEF3F2' },
-  success: { backgroundColor: '#EAF5F1' },
+  error: { backgroundColor: colors.dangerSoft },
+  success: { backgroundColor: colors.primarySoft },
 });

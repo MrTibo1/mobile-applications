@@ -3,6 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
 import { ConfirmDialog } from './ConfirmDialog';
+import { colors } from '../../theme/colors';
 
 interface DeleteButtonProps {
   label: string;
@@ -36,8 +37,8 @@ export function DeleteButton({
         accessibilityRole="button"
         accessibilityLabel={label}
       >
-        <Ionicons name="trash-outline" size={17} color="#B42318" />
-        <Text size="sm" weight="medium" color="#B42318">{label}</Text>
+        <Ionicons name="trash-outline" size={17} color={colors.danger} />
+        <Text size="sm" weight="medium" tone="danger">{label}</Text>
       </Pressable>
       <ConfirmDialog
         visible={isConfirming}
@@ -52,6 +53,6 @@ export function DeleteButton({
 }
 
 const styles = StyleSheet.create({
-  trigger: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: '#FEF3F2' },
+  trigger: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
   disabled: { opacity: 0.6 },
 });

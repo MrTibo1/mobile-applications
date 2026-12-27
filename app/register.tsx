@@ -1,49 +1,42 @@
 import { useState } from 'react';
-import { Link } from 'expo-router';
 import { FeedbackMessage } from '../src/components/common/FeedbackMessage';
 import { FormPanel } from '../src/components/common/FormPanel';
+import { LinkPrompt } from '../src/components/common/LinkPrompt';
 import { PageContainer } from '../src/components/common/PageContainer';
+import { PageHeading } from '../src/components/common/PageHeading';
 import { StyledButton } from '../src/components/common/StyledButton';
 import { InputField } from '../src/components/primitives/InputField';
-import { Text } from '../src/components/primitives/Text';
+import { useOnlineAction } from '../src/hooks/useOnlineAction';
 import { register } from '../src/services/authService';
+
+const MIN_USERNAME_LENGTH = 5;
+const MIN_PASSWORD_LENGTH = 6;
 
 export default function RegisterScreen() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const { isBusy, error, run } = useOnlineAction();
 
   const handleRegister = async () => {
-    setError('');
     setMessage('');
-    if (username.trim().length < 5) {
-      setError('Username must be at least 5 characters.');
-      return;
-    }
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
+    await run(async () => {
+      if (username.trim().length < MIN_USERNAME_LENGTH) {
+        throw new Error(`Username must be at least ${MIN_USERNAME_LENGTH} characters.`);
+      }
+      if (password.length < MIN_PASSWORD_LENGTH) {
+        throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      }
       await register(email.trim(), password, username);
       setMessage('Check your E-mail for a confirmation message');
-    } catch (registrationError) {
-      setError(registrationError instanceof Error ? registrationError.message : 'Unable to create account.');
-    } finally {
-      setIsLoading(false);
-    }
+    }, 'Unable to create account.');
   };
 
   return (
     <PageContainer centered>
       <FormPanel>
-        <Text size="xl" weight="bold" align="center">Create your account</Text>
-        <Text color="#52606D" align="center">Start organizing your household together.</Text>
+        <PageHeading title="Create your account" description="Start organizing your household together." centered />
         <FeedbackMessage message={error} />
         <FeedbackMessage message={message} tone="success" />
         <InputField
@@ -69,10 +62,8 @@ export default function RegisterScreen() {
           secureTextEntry
           autoComplete="new-password"
         />
-        <StyledButton label="Create account" onPress={handleRegister} isLoading={isLoading} />
-        <Text align="center">
-          Already registered? <Link href="/login"><Text weight="bold" color="#176B5B">Log in</Text></Link>
-        </Text>
+        <StyledButton label="Create account" onPress={handleRegister} isLoading={isBusy} />
+        <LinkPrompt question="Already registered?" linkLabel="Log in" href="/login" />
       </FormPanel>
     </PageContainer>
   );

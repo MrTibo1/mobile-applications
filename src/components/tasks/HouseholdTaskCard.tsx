@@ -8,6 +8,7 @@ import { DatePickerField } from '../common/DatePickerField';
 import { EditableListText } from '../common/EditableListText';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface HouseholdTaskCardProps {
   task: HouseholdTask;
@@ -41,7 +42,7 @@ export function HouseholdTaskCard({
           accessibilityState={{ checked: task.isCompleted }}
           accessibilityLabel={`Mark ${task.message} ${task.isCompleted ? 'incomplete' : 'complete'}`}
         >
-          {task.isCompleted ? <Text weight="bold" color="#FFFFFF">✓</Text> : null}
+          {task.isCompleted ? <Text weight="bold" tone="inverse">✓</Text> : null}
         </Pressable>
         <View style={styles.content}>
           <View style={styles.titleRow}>
@@ -69,7 +70,7 @@ export function HouseholdTaskCard({
             disabled={disabled}
             onChange={onAssigneeChange}
           />
-          <Text size="sm" color="#69756F">
+          <Text size="sm" tone="subtle">
             Updated by {task.updatedByName} · {new Date(task.updatedAt).toLocaleString()}
           </Text>
         </View>
@@ -80,8 +81,8 @@ export function HouseholdTaskCard({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: '#8A9691', alignItems: 'center', justifyContent: 'center' },
-  checkboxDone: { backgroundColor: '#176B5B', borderColor: '#176B5B' },
+  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.controlBorder, alignItems: 'center', justifyContent: 'center' },
+  checkboxDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   disabled: { opacity: 0.7 },
   content: { flex: 1, gap: 5 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

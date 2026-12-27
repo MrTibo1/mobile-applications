@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { colors } from '../../theme/colors';
 
 export function FormPanel({ children }: PropsWithChildren) {
   return <View style={styles.panel}>{children}</View>;
@@ -13,9 +14,9 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 14,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     elevation: 2,
-    shadowColor: '#182722',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.06,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

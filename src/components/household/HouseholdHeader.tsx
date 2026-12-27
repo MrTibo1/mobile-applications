@@ -2,7 +2,9 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router, usePathname, type Href } from 'expo-router';
 import { useAuthStore } from '../../state/useAuthStore';
+import { getErrorMessage } from '../../utils/errors';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface HouseholdHeaderProps {
   householdName: string | null;
@@ -25,7 +27,7 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
       await logout();
       router.replace('/login');
     } catch (error) {
-      Alert.alert('Unable to log out', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert('Unable to log out', getErrorMessage(error, 'Please try again.'));
     }
   };
 
@@ -33,8 +35,8 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
     <View style={styles.header}>
       <View style={styles.heading}>
         <View style={styles.titleContainer}>
-          <Text size="lg" weight="bold" color="#182722" numberOfLines={1}>{householdName ?? 'Your household'}</Text>
-          <Text size="sm" color="#69756F">
+          <Text size="lg" weight="bold" tone="default" numberOfLines={1}>{householdName ?? 'Your household'}</Text>
+          <Text size="sm" tone="subtle">
             {householdName ? 'Household' : userName ? `Welcome, ${userName}` : 'Home'}
           </Text>
         </View>
@@ -44,7 +46,7 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
           accessibilityRole="button"
           accessibilityLabel="Log out"
         >
-          <Ionicons name="log-out-outline" size={20} color="#52645D" />
+          <Ionicons name="log-out-outline" size={20} color={colors.textNeutral} />
         </Pressable>
       </View>
       {householdName ? (
@@ -65,7 +67,7 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
                 <Text
                   size="sm"
                   weight={isActive ? 'bold' : 'medium'}
-                  color={isActive ? '#176B5B' : '#69756F'}
+                  tone={isActive ? 'primary' : 'subtle'}
                   numberOfLines={1}
                 >
                   {tab.label}
@@ -80,11 +82,11 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
 }
 
 const styles = StyleSheet.create({
-  header: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 0, gap: 8, backgroundColor: '#F6F8F6' },
+  header: { width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 8, paddingBottom: 0, gap: 8, backgroundColor: colors.background },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleContainer: { flex: 1, gap: 2 },
-  logoutButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: '#E9EFEB' },
-  tabs: { flexDirection: 'row', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE4E0' },
+  logoutButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: colors.neutralSoft },
+  tabs: { flexDirection: 'row', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
   tab: { minWidth: 64, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  activeTab: { borderBottomColor: '#176B5B' },
+  activeTab: { borderBottomColor: colors.primary },
 });

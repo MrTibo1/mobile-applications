@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface EditableListTextProps {
   value: string;
@@ -113,6 +114,6 @@ export function EditableListText({
 const styles = StyleSheet.create({
   valueContainer: { flex: 1, minWidth: 0 },
   editor: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  input: { flex: 1, minWidth: 0, paddingVertical: 6, color: '#17312B', fontSize: 16 },
-  completed: { textDecorationLine: 'line-through', color: '#748078' },
+  input: { flex: 1, minWidth: 0, paddingVertical: 6, color: colors.text, fontSize: 16 },
+  completed: { textDecorationLine: 'line-through', color: colors.textCompleted },
 });

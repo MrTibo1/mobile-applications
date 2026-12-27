@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { Text } from '../primitives/Text';
+import { colors, textTones } from '../../theme/colors';
 
 interface StyledButtonProps {
   label: string;
@@ -19,7 +20,7 @@ export function StyledButton({
   testID,
 }: StyledButtonProps) {
   const isDisabled = disabled || isLoading;
-  const textColor = variant === 'primary' ? '#FFFFFF' : '#29443B';
+  const tone = variant === 'primary' ? 'inverse' : 'secondary';
 
   return (
     <Pressable
@@ -34,15 +35,15 @@ export function StyledButton({
       testID={testID}
       accessibilityRole="button"
     >
-      {isLoading ? <ActivityIndicator color={textColor} /> : <Text weight="bold" color={textColor}>{label}</Text>}
+      {isLoading ? <ActivityIndicator color={textTones[tone]} /> : <Text weight="bold" tone={tone}>{label}</Text>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: { minHeight: 46, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 11, borderRadius: 9 },
-  primary: { backgroundColor: '#176B5B' },
-  secondary: { backgroundColor: '#EDF2EF' },
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: colors.neutralFaint },
   disabled: { opacity: 0.6 },
   pressed: { opacity: 0.84 },
 });

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface AddNewListEntryButtonProps {
   accessibilityLabel: string;
@@ -22,8 +23,8 @@ export function AddNewListEntryButton({
       accessibilityLabel={accessibilityLabel}
     >
       <View style={styles.content}>
-        <Ionicons name="add" size={22} color="#176B5B" />
-        <Text weight="medium" color="#176B5B">Add new</Text>
+        <Ionicons name="add" size={22} color={colors.primary} />
+        <Text weight="medium" tone="primary">Add new</Text>
       </View>
     </Pressable>
   );

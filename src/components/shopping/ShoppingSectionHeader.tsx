@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface ShoppingSectionHeaderProps {
   title: string;
@@ -25,8 +26,8 @@ export function ShoppingSectionHeader({
         accessibilityRole="button"
         accessibilityLabel={addAccessibilityLabel}
       >
-        <Ionicons name="add" size={18} color="#176B5B" />
-        <Text size="sm" weight="medium" color="#176B5B">New list</Text>
+        <Ionicons name="add" size={18} color={colors.primary} />
+        <Text size="sm" weight="medium" tone="primary">New list</Text>
       </Pressable>
     </View>
   );
@@ -34,6 +35,6 @@ export function ShoppingSectionHeader({
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  addButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#E9EFEB' },
+  addButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.neutralSoft },
   disabled: { opacity: 0.6 },
 });

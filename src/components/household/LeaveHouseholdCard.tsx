@@ -30,7 +30,7 @@ export function LeaveHouseholdCard() {
   return (
     <Card>
       <Text size="lg" weight="bold">Leave household</Text>
-      <Text size="sm" color="#52606D">Leave this household and its shared lists and tasks.</Text>
+      <Text size="sm" tone="muted">Leave this household and its shared lists and tasks.</Text>
       <FeedbackMessage message={error} />
       <StyledButton
         label="Leave household"
@@ -42,7 +42,7 @@ export function LeaveHouseholdCard() {
       {isWarningVisible ? (
         <Card>
           <Text weight="bold">You are the last household member</Text>
-          <Text color="#52606D">
+          <Text tone="muted">
             Leaving will permanently delete this household, its tasks, shopping lists and items, stock, and invitations.
             This cannot be undone.
           </Text>

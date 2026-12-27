@@ -7,6 +7,7 @@ import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
 import { QuantityAdjuster } from './QuantityAdjuster';
 import { StockLevelBadge } from './StockLevelBadge';
+import { colors } from '../../theme/colors';
 
 interface StockItemRowProps {
   item: StockItem;
@@ -39,8 +40,8 @@ export function StockItemRow({ item, disabled = false, onEdit, onAdjust }: Stock
           accessibilityLabel={`Change quantity of ${item.name}, now ${formatQuantity(item.quantity, item.unit)}`}
           accessibilityState={{ expanded: isAdjusting }}
         >
-          <Text weight="bold" color="#176B5B">{formatQuantity(item.quantity, item.unit)}</Text>
-          <Ionicons name={isAdjusting ? 'chevron-up' : 'chevron-down'} size={16} color="#176B5B" />
+          <Text weight="bold" tone="primary">{formatQuantity(item.quantity, item.unit)}</Text>
+          <Ionicons name={isAdjusting ? 'chevron-up' : 'chevron-down'} size={16} color={colors.primary} />
         </Pressable>
       </View>
       {isAdjusting ? <QuantityAdjuster unit={item.unit} disabled={disabled} onAdjust={onAdjust} /> : null}
@@ -51,6 +52,6 @@ export function StockItemRow({ item, disabled = false, onEdit, onAdjust }: Stock
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   details: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', gap: 4 },
-  quantity: { minHeight: 44, flexShrink: 0, maxWidth: '45%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 9, backgroundColor: '#EDF2EF' },
+  quantity: { minHeight: 44, flexShrink: 0, maxWidth: '45%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 9, backgroundColor: colors.neutralFaint },
   disabled: { opacity: 0.6 },
 });

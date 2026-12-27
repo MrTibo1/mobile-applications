@@ -3,6 +3,7 @@ import type { ShoppingListItem } from '../../services/shoppingService';
 import { Card } from '../primitives/Card';
 import { EditableListText } from '../common/EditableListText';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface ShoppingListItemRowProps {
   item: ShoppingListItem;
@@ -31,7 +32,7 @@ export function ShoppingListItemRow({
           accessibilityState={{ checked: item.isCompleted }}
           accessibilityLabel={`Mark ${item.name} ${item.isCompleted ? 'not purchased' : 'purchased'}`}
         >
-          {item.isCompleted ? <Text weight="bold" color="#FFFFFF">✓</Text> : null}
+          {item.isCompleted ? <Text weight="bold" tone="inverse">✓</Text> : null}
         </Pressable>
         <EditableListText
           value={item.name}
@@ -48,7 +49,7 @@ export function ShoppingListItemRow({
             accessibilityRole="button"
             accessibilityLabel={`Move ${item.name} to stock`}
           >
-            <Text size="sm" weight="medium" color="#176B5B">Move to stock</Text>
+            <Text size="sm" weight="medium" tone="primary">Move to stock</Text>
           </Pressable>
         ) : null}
       </View>
@@ -58,8 +59,8 @@ export function ShoppingListItemRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: '#8A9691', alignItems: 'center', justifyContent: 'center' },
-  checkboxDone: { backgroundColor: '#176B5B', borderColor: '#176B5B' },
-  moveButton: { minHeight: 44, flexShrink: 0, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, backgroundColor: '#EDF2EF' },
+  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.controlBorder, alignItems: 'center', justifyContent: 'center' },
+  checkboxDone: { backgroundColor: colors.primary, borderColor: colors.primary },
+  moveButton: { minHeight: 44, flexShrink: 0, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, backgroundColor: colors.neutralFaint },
   disabled: { opacity: 0.7 },
 });

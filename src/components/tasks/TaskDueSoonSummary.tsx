@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import type { HouseholdTask } from '../../services/taskService';
 import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface TaskDueSoonSummaryProps {
   tasks: HouseholdTask[];
@@ -34,21 +35,21 @@ export function TaskDueSoonSummary({ tasks, currentUserId }: TaskDueSoonSummaryP
   return (
     <View style={styles.container} accessibilityRole="summary">
       <View style={styles.icon}>
-        <Ionicons name="calendar-outline" size={19} color="#176B5B" />
+        <Ionicons name="calendar-outline" size={19} color={colors.primary} />
       </View>
       <View style={styles.copy}>
         <Text weight="bold">Due soon</Text>
-        <Text color="#52606D">Today through the next 3 days</Text>
-        <Text size="sm" weight="medium" color="#176B5B">{assignedToYouCount} assigned to you</Text>
+        <Text tone="muted">Today through the next 3 days</Text>
+        <Text size="sm" weight="medium" tone="primary">{assignedToYouCount} assigned to you</Text>
       </View>
-      <Text weight="bold" color="#176B5B" style={styles.count}>{dueSoonCount}</Text>
+      <Text weight="bold" tone="primary" style={styles.count}>{dueSoonCount}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { minHeight: 64, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE4E0', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#E6F0EB', alignItems: 'center', justifyContent: 'center' },
+  container: { minHeight: 64, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   copy: { flex: 1, gap: 2 },
   count: { fontSize: 24, lineHeight: 30, minWidth: 32, textAlign: 'right' },
 });

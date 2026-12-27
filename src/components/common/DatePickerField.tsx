@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { parseDateKey } from '../../utils/date';
 import { Text } from '../primitives/Text';
 import { CalendarDialog } from './CalendarDialog';
+import { colors } from '../../theme/colors';
 
 interface DatePickerFieldProps {
   label: string;
@@ -26,7 +27,7 @@ export function DatePickerField({
 }: DatePickerFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const formattedValue = parseDateKey(value)?.toLocaleDateString() ?? '';
-  const valueColor = compact ? '#176B5B' : '#17312B';
+  const valueTone = compact ? 'primary' : 'default';
 
   const closePicker = () => {
     setIsOpen(false);
@@ -48,10 +49,10 @@ export function DatePickerField({
         accessibilityRole="button"
         accessibilityLabel={formattedValue ? `${label}: ${formattedValue}` : `Set ${label.toLowerCase()}`}
       >
-        <Text size={compact ? 'sm' : 'md'} color={formattedValue ? valueColor : '#69756F'}>
+        <Text size={compact ? 'sm' : 'md'} tone={formattedValue ? valueTone : 'subtle'}>
           {formattedValue || (compact ? 'Due date' : 'Select a date')}
         </Text>
-        <Ionicons name="calendar-outline" size={20} color="#176B5B" />
+        <Ionicons name="calendar-outline" size={20} color={colors.primary} />
       </Pressable>
       {isOpen ? (
         <CalendarDialog title={label} value={value} onConfirm={confirmDate} onClose={closePicker} />
@@ -63,7 +64,7 @@ export function DatePickerField({
 const styles = StyleSheet.create({
   field: { gap: 6 },
   compactField: { alignSelf: 'flex-start' },
-  dateButton: { minHeight: 48, borderWidth: 1, borderColor: '#D5DED9', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  compactDateButton: { minHeight: 40, alignSelf: 'flex-start', borderWidth: 0, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: '#F3F7F5', gap: 6 },
+  dateButton: { minHeight: 48, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  compactDateButton: { minHeight: 40, alignSelf: 'flex-start', borderWidth: 0, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: colors.surfaceTint, gap: 6 },
   disabled: { opacity: 0.6 },
 });

@@ -25,7 +25,7 @@ export function InviteMemberCard() {
   return (
     <Card variant="callout">
       <Text size="lg" weight="bold">Invite someone to your household</Text>
-      <Text size="sm" color="#52606D">Send a household invitation to their email address.</Text>
+      <Text size="sm" tone="muted">Send a household invitation to their email address.</Text>
       <InputField
         label="Email address"
         value={email}

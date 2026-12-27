@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import type { ShoppingListSummary } from '../../services/shoppingService';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface ShoppingListCardProps {
   list: ShoppingListSummary;
@@ -14,23 +15,23 @@ export function ShoppingListCard({ list, onPress }: ShoppingListCardProps) {
     <Card onPress={onPress} variant="listItem">
       <View style={styles.titleRow}>
         <Text size="lg" weight="bold" style={styles.title}>{list.title}</Text>
-        <Text size="sm" weight="medium" color="#176B5B">{list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}</Text>
-        <Ionicons name="chevron-forward" size={18} color="#87948E" />
+        <Text size="sm" weight="medium" tone="primary">{list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}</Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.placeholder} />
       </View>
       {list.preview.length === 0 ? (
-        <Text color="#52606D">No entries yet.</Text>
+        <Text tone="muted">No entries yet.</Text>
       ) : (
         <View style={styles.previewList}>
           {list.preview.map((item, index) => (
             <View key={`${item}-${index}`} style={styles.previewRow}>
               <View style={styles.bullet} />
-              <Text color="#52606D" numberOfLines={1} style={styles.previewItem}>{item}</Text>
+              <Text tone="muted" numberOfLines={1} style={styles.previewItem}>{item}</Text>
             </View>
           ))}
-          {list.hasMoreItems ? <Text size="sm" color="#69756F">…</Text> : null}
+          {list.hasMoreItems ? <Text size="sm" tone="subtle">…</Text> : null}
         </View>
       )}
-      <Text size="sm" color="#69756F" style={styles.metadata}>
+      <Text size="sm" tone="subtle" style={styles.metadata}>
         Updated by {list.updatedByName} · {new Date(list.updatedAt).toLocaleString()}
       </Text>
     </Card>
@@ -43,6 +44,6 @@ const styles = StyleSheet.create({
   metadata: { marginTop: 3 },
   previewList: { gap: 2 },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bullet: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#52606D' },
+  bullet: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.textMuted },
   previewItem: { flex: 1 },
 });

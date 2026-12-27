@@ -1,4 +1,5 @@
 import { ScrollView, View, StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -23,8 +24,8 @@ export function Screen({ children, padding = 'md', scrollable = true }: ScreenPr
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: '#F6F8F6' },
-  container: { flex: 1, backgroundColor: '#F6F8F6' },
+  scroll: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   none: {},
   sm: { padding: 8 },

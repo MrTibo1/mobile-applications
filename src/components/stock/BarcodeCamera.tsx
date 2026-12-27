@@ -4,6 +4,7 @@ import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera'
 import { FeedbackMessage } from '../common/FeedbackMessage';
 import { MutedText } from '../common/MutedText';
 import { StyledButton } from '../common/StyledButton';
+import { colors } from '../../theme/colors';
 
 interface BarcodeCameraProps {
   /** While paused the camera stays visible, but barcodes are ignored. */
@@ -63,6 +64,6 @@ export function BarcodeCamera({ isPaused, onScanned }: BarcodeCameraProps) {
 
 const styles = StyleSheet.create({
   permission: { gap: 10 },
-  frame: { height: 260, overflow: 'hidden', borderRadius: 14, backgroundColor: '#182722' },
+  frame: { height: 260, overflow: 'hidden', borderRadius: 14, backgroundColor: colors.text },
   camera: { flex: 1 },
 });

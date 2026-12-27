@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TextInput, View, StyleSheet, type TextInputProps } from 'react-native';
 import { Text } from './Text';
+import { colors } from '../../theme/colors';
 
 interface InputFieldProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> {
   label: string;
@@ -28,17 +29,17 @@ export function InputField({ label, value, onChangeText, error, ...inputProps }:
           inputProps.onBlur?.(event);
         }}
         autoCapitalize={inputProps.autoCapitalize ?? 'none'}
-        placeholderTextColor="#87948E"
+        placeholderTextColor={colors.placeholder}
         style={[styles.input, isFocused && styles.inputFocused, error ? styles.inputError : undefined]}
       />
-      {error ? <Text size="sm" color="#B42318">{error}</Text> : null}
+      {error ? <Text size="sm" tone="danger">{error}</Text> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  input: { minHeight: 48, borderWidth: 1, borderColor: '#D5DED9', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: '#FFFFFF', color: '#182722', fontSize: 16 },
-  inputFocused: { borderColor: '#176B5B' },
-  inputError: { borderColor: '#B42318' },
+  input: { minHeight: 48, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
+  inputFocused: { borderColor: colors.primary },
+  inputError: { borderColor: colors.danger },
 });

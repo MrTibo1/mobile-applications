@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface OfflineNoticeProps {
   isOnline: boolean;
@@ -10,7 +11,7 @@ export function OfflineNotice({ isOnline }: OfflineNoticeProps) {
 
   return (
     <View style={styles.container} accessibilityRole="alert">
-      <Text size="sm" weight="medium" color="#7A4A00">
+      <Text size="sm" weight="medium" tone="warning">
         Cannot reach the server. Changes requiring a connection are unavailable.
       </Text>
     </View>
@@ -24,6 +25,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: 24,
     paddingVertical: 8,
-    backgroundColor: '#FFF3D6',
+    backgroundColor: colors.warningSoft,
   },
 });

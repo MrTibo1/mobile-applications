@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 export interface TaskAssigneePickerProps {
   /** Household members the task can be assigned to. */
@@ -54,7 +55,7 @@ export function TaskAssigneePicker({
         accessibilityState={{ expanded: isOpen }}
         style={disabled && styles.disabled}
       >
-        <Text size="sm" color={assigneeName ? '#176B5B' : '#69756F'} weight={assigneeName ? 'medium' : 'normal'}>
+        <Text size="sm" tone={assigneeName ? 'primary' : 'subtle'} weight={assigneeName ? 'medium' : 'normal'}>
           {assigneeName ? `Assigned to ${assigneeName}` : UNASSIGNED_LABEL}
         </Text>
       </Pressable>
@@ -88,6 +89,6 @@ export function TaskAssigneePicker({
 const styles = StyleSheet.create({
   container: { alignSelf: 'stretch', gap: 4 },
   disabled: { opacity: 0.7 },
-  options: { borderRadius: 8, backgroundColor: '#EEF3F0', paddingVertical: 2 },
+  options: { borderRadius: 8, backgroundColor: colors.neutralFaint, paddingVertical: 2 },
   option: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 10 },
 });

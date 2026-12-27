@@ -1,22 +1,25 @@
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
+import { colors, type TextTone } from '../../theme/colors';
+
+type BadgeVariant = 'default' | 'success' | 'warning' | 'error';
 
 interface BadgeProps {
   label: string;
-  variant?: 'default' | 'success' | 'warning' | 'error';
+  variant?: BadgeVariant;
 }
 
-export function Badge({ label, variant = 'default' }: BadgeProps) {
-  const textColor = {
-    default: '#52645D',
-    success: '#176B5B',
-    warning: '#8A4B08',
-    error: '#B42318',
-  }[variant];
+const VARIANT_TONES: Record<BadgeVariant, TextTone> = {
+  default: 'neutral',
+  success: 'primary',
+  warning: 'warning',
+  error: 'danger',
+};
 
+export function Badge({ label, variant = 'default' }: BadgeProps) {
   return (
     <View style={[styles.base, styles[variant]]}>
-      <Text size="sm" weight="medium" color={textColor}>{label}</Text>
+      <Text size="sm" weight="medium" tone={VARIANT_TONES[variant]}>{label}</Text>
     </View>
   );
 }
@@ -29,15 +32,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   default: {
-    backgroundColor: '#E9EFEB',
+    backgroundColor: colors.neutralSoft,
   },
   success: {
-    backgroundColor: '#E6F0EB',
+    backgroundColor: colors.primarySoft,
   },
   warning: {
-    backgroundColor: '#FFF2CC',
+    backgroundColor: colors.warningSoft,
   },
   error: {
-    backgroundColor: '#FEF3F2',
+    backgroundColor: colors.dangerSoft,
   },
 });

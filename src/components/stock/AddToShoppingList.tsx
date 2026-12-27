@@ -4,6 +4,7 @@ import { FeedbackMessage } from '../common/FeedbackMessage';
 import { MutedText } from '../common/MutedText';
 import { StyledButton } from '../common/StyledButton';
 import { Text } from '../primitives/Text';
+import { colors } from '../../theme/colors';
 
 interface AddToShoppingListProps {
   /** The lists to choose from, or null while the choice is closed. */
@@ -53,7 +54,7 @@ export function AddToShoppingList({
               disabled={disabled || isBusy}
               accessibilityRole="button"
             >
-              <Text weight="medium" color="#176B5B">{list.title}</Text>
+              <Text weight="medium" tone="primary">{list.title}</Text>
             </Pressable>
           ))}
           <StyledButton label="Cancel" variant="secondary" disabled={isBusy} onPress={onClose} />
@@ -65,7 +66,7 @@ export function AddToShoppingList({
 
 const styles = StyleSheet.create({
   container: { gap: 10 },
-  choices: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: '#FFFFFF' },
+  choices: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: colors.surface },
   choice: { minHeight: 44, justifyContent: 'center' },
   disabled: { opacity: 0.6 },
 });
