@@ -138,9 +138,62 @@ export interface Database {
         };
         Relationships: [];
       };
+      storage_locations: {
+        Row: { id: number; household_id: number; name: string; created_at: string };
+        Insert: { id?: number; household_id: number; name: string; created_at?: string };
+        Update: { id?: number; household_id?: number; name?: string; created_at?: string };
+        Relationships: [];
+      };
+      stock_items: {
+        Row: {
+          id: number;
+          household_id: number;
+          location_id: number | null;
+          name: string;
+          quantity: number;
+          unit: string | null;
+          minimum_quantity: number | null;
+          barcode: string | null;
+          updated_at: string;
+          updated_by: string;
+        };
+        Insert: {
+          id?: number;
+          household_id: number;
+          location_id?: number | null;
+          name: string;
+          quantity?: number;
+          unit?: string | null;
+          minimum_quantity?: number | null;
+          barcode?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+        };
+        Update: {
+          id?: number;
+          household_id?: number;
+          location_id?: number | null;
+          name?: string;
+          quantity?: number;
+          unit?: string | null;
+          minimum_quantity?: number | null;
+          barcode?: string | null;
+          updated_at?: string;
+          updated_by?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
+      adjust_stock_quantity: {
+        Args: { p_item_id: number; p_change: number };
+        Returns: number;
+      };
+      move_shopping_item_to_stock: {
+        Args: { p_shopping_item_id: number; p_quantity: number };
+        Returns: undefined;
+      };
       create_household: {
         Args: { p_name: string };
         Returns: { household_id: number }[];
