@@ -88,3 +88,6 @@ Smoke checks: assign, reassign, unassign, create with assignee, assignee leaves 
 
 ## 7. Decisions since the first draft
 - **DEC-009 (resolves OQ-005)**: the due-soon summary shows "N assigned to you", counting due-soon, incomplete tasks assigned to the signed-in user. This is a count for the current user, not a filter or a per-person breakdown.
+
+## Other work items
+- `stock-management`: see `architecture-stock-management.md` (ADR003, ADR004).
