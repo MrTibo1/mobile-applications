@@ -1,5 +1,4 @@
-import { StyleSheet, View } from 'react-native';
-import { TaskAssigneePicker } from '../../src/components/tasks/TaskAssigneePicker';
+import { NewTaskAssignee } from '../../src/components/tasks/NewTaskAssignee';
 import { AddNewListEntryButton } from '../../src/components/common/AddNewListEntryButton';
 import { DatePickerField } from '../../src/components/common/DatePickerField';
 import { FeedbackMessage } from '../../src/components/common/FeedbackMessage';
@@ -10,7 +9,8 @@ import { PageContainer } from '../../src/components/common/PageContainer';
 import { PageLoadingState } from '../../src/components/common/PageLoadingState';
 import { TaskDueSoonSummary } from '../../src/components/tasks/TaskDueSoonSummary';
 import { TaskListHeader } from '../../src/components/tasks/TaskListHeader';
-import { Text } from '../../src/components/primitives/Text';
+import { MutedText } from '../../src/components/common/MutedText';
+import { PageHeading } from '../../src/components/common/PageHeading';
 import { useTasksController } from '../../src/hooks/useTasksController';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { useAuthStore } from '../../src/state/useAuthStore';
@@ -56,8 +56,7 @@ export default function TasksScreen() {
   return (
     <PageContainer safeArea={false}>
       <TaskDueSoonSummary tasks={tasks} currentUserId={user.id} />
-      <Text size="xl" weight="bold">Tasks</Text>
-      <Text color="#52606D">Shared to-do list for your household.</Text>
+      <PageHeading title="Tasks" description="Shared to-do list for your household." />
       <FeedbackMessage message={error} />
       <TaskListHeader
         completedTaskCount={tasks.filter((task) => task.isCompleted).length}
@@ -67,7 +66,7 @@ export default function TasksScreen() {
       />
       <ListGroup>
         {tasks.length === 0 ? (
-          <Text color="#69756F">No tasks yet. Add one to get started.</Text>
+          <MutedText>No tasks yet. Add one to get started.</MutedText>
         ) : tasks.map((task) => (
           <HouseholdTaskCard
             key={task.id}
@@ -99,16 +98,13 @@ export default function TasksScreen() {
                 />
               )}
             />
-            <View style={styles.newTaskAssignee}>
-              <TaskAssigneePicker
-                members={members}
-                assigneeId={draftAssigneeId}
-                assigneeName={draftAssigneeName}
-                taskMessage="new task"
-                disabled={!isOnline}
-                onChange={updateDraftAssignee}
-              />
-            </View>
+            <NewTaskAssignee
+              members={members}
+              assigneeId={draftAssigneeId}
+              assigneeName={draftAssigneeName}
+              disabled={!isOnline}
+              onChange={updateDraftAssignee}
+            />
           </>
         ) : null}
         <AddNewListEntryButton
@@ -121,7 +117,4 @@ export default function TasksScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  /** Lines the new-task assignee picker up with the task text (checkbox 26 + gap 10). */
-  newTaskAssignee: { paddingLeft: 36, paddingBottom: 8 },
-});
+

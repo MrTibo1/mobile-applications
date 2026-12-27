@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Text } from '../primitives/Text';
 
 interface DeleteCompletedTasksButtonProps {
@@ -42,39 +43,14 @@ export function DeleteCompletedTasksButton({
         </Text>
       </Pressable>
 
-      <Modal
+      <ConfirmDialog
         visible={isConfirmationVisible}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setIsConfirmationVisible(false)}
-      >
-        <Pressable style={styles.backdrop} onPress={() => setIsConfirmationVisible(false)}>
-          <Pressable style={styles.dialog} onPress={(event) => event.stopPropagation()}>
-            <Text size="lg" weight="bold">Delete completed tasks?</Text>
-            <Text color="#52606D">
-              This will permanently delete {completedTaskCount} completed {completedTaskCount === 1 ? 'task' : 'tasks'}.
-            </Text>
-            <View style={styles.actions}>
-              <Pressable
-                style={styles.cancelButton}
-                onPress={() => setIsConfirmationVisible(false)}
-                accessibilityRole="button"
-              >
-                <Text weight="medium" color="#52606D">Cancel</Text>
-              </Pressable>
-              <Pressable
-                style={styles.deleteButton}
-                onPress={confirmDelete}
-                disabled={disabled || isDeleting}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: disabled || isDeleting }}
-              >
-                <Text weight="bold" color="#FFFFFF">Delete</Text>
-              </Pressable>
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
+        title="Delete completed tasks?"
+        message={`This will permanently delete ${completedTaskCount} completed ${completedTaskCount === 1 ? 'task' : 'tasks'}.`}
+        disabled={disabled || isDeleting}
+        onCancel={() => setIsConfirmationVisible(false)}
+        onConfirm={confirmDelete}
+      />
     </>
   );
 }
@@ -82,9 +58,4 @@ export function DeleteCompletedTasksButton({
 const styles = StyleSheet.create({
   trigger: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: '#FEF3F2' },
   disabled: { opacity: 0.6 },
-  backdrop: { flex: 1, backgroundColor: 'rgba(17, 24, 39, 0.4)', justifyContent: 'center', alignItems: 'center', padding: 16 },
-  dialog: { width: '100%', maxWidth: 400, padding: 20, gap: 16, borderRadius: 18, backgroundColor: '#FFFFFF', elevation: 10, shadowColor: '#111827', shadowOpacity: 0.18, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
-  cancelButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
-  deleteButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#B42318' },
 });
