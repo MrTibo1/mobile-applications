@@ -13,6 +13,7 @@ const navigationTabs: { label: string; href: Href; activePath: string }[] = [
   { label: 'Overview', href: '/', activePath: '/' },
   { label: 'Tasks', href: '/tasks' as Href, activePath: '/tasks' },
   { label: 'Shopping', href: '/shopping' as Href, activePath: '/shopping' },
+  { label: 'Stock', href: '/stock' as Href, activePath: '/stock' },
 ];
 
 export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProps) {
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
   heading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleContainer: { flex: 1, gap: 2 },
   logoutButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: '#E9EFEB' },
-  tabs: { flexDirection: 'row', gap: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE4E0' },
+  tabs: { flexDirection: 'row', gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DDE4E0' },
   tab: { minWidth: 64, minHeight: 42, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderBottomWidth: 2, borderBottomColor: 'transparent' },
   activeTab: { borderBottomColor: '#176B5B' },
 });

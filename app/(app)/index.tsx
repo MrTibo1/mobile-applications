@@ -97,7 +97,7 @@ export default function HouseholdOverviewScreen() {
               <Card>
                 <Text weight="bold">You are the last household member</Text>
                 <Text color="#52606D">
-                  Leaving will permanently delete this household, its tasks, shopping lists and items, and invitations.
+                  Leaving will permanently delete this household, its tasks, shopping lists and items, stock, and invitations.
                   This cannot be undone.
                 </Text>
                 <StyledButton
