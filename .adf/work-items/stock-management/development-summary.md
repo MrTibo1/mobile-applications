@@ -1,6 +1,6 @@
 # Development summary: stock-management
 
-All eight stories are coded on branch `stock-management`. **None has been run**, because the database migration is not applied yet. The stories stay `Doing` until it is, and they have been tried once.
+All eight stories are coded on branch `stock-management`. The database migration was applied to the live Supabase project on 2026-12-27 with the user's approval. **No story has been tried in the app yet**, so they stay `Doing`.
 
 ## What was built
 | Story | Where |
@@ -22,10 +22,11 @@ All eight stories are coded on branch `stock-management`. **None has been run**,
 
 ## Checked
 - `tsc --noEmit` passes, and the production web export builds with all new pages.
+- The migration applied without errors. Reading it back showed all constraints in place, row-level security on, and no access for visitors who are not signed in.
 - Barcode and quantity parsing tried by hand: 12-digit codes, spaces, decimals with a comma, negative and empty input.
 
 ## Not checked
-- The SQL has not run anywhere yet.
+- The two database functions have not been called yet.
 - Any screen in a running app, including Tasks and Shopping after the styling move.
 - Camera scanning, which needs a real phone: once in the APK and once on the website.
 - Leaving a household as the last member, with stock.
