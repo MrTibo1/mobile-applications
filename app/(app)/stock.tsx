@@ -12,9 +12,7 @@ export default function StockScreen() {
   const user = useAuthStore((state) => state.user);
   const {
     household,
-    items,
-    locations,
-    hasStock,
+    stock,
     isLoading,
     isOnline,
     isBusy,
@@ -41,10 +39,10 @@ export default function StockScreen() {
         onManageLocations={() => router.push('/stock/locations' as Href)}
       />
       <FeedbackMessage message={error} />
-      {hasStock ? (
+      {stock ? (
         <StockList
-          items={items}
-          locations={locations}
+          items={stock.items}
+          locations={stock.locations}
           disabled={!isOnline || isBusy}
           onEdit={(item) => router.push(`/stock/${item.id}` as Href)}
           onAdjust={handleAdjust}

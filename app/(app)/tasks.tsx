@@ -1,47 +1,37 @@
-import { NewTaskAssignee } from '../../src/components/tasks/NewTaskAssignee';
 import { AddNewListEntryButton } from '../../src/components/common/AddNewListEntryButton';
 import { DatePickerField } from '../../src/components/common/DatePickerField';
 import { FeedbackMessage } from '../../src/components/common/FeedbackMessage';
-import { HouseholdTaskCard } from '../../src/components/household/HouseholdTaskCard';
-import { ListGroup } from '../../src/components/shopping/ListGroup';
-import { NewListEntryRow } from '../../src/components/shopping/NewListEntryRow';
+import { ListGroup } from '../../src/components/common/ListGroup';
+import { MutedText } from '../../src/components/common/MutedText';
+import { NewListEntryRow } from '../../src/components/common/NewListEntryRow';
 import { PageContainer } from '../../src/components/common/PageContainer';
+import { PageHeading } from '../../src/components/common/PageHeading';
 import { PageLoadingState } from '../../src/components/common/PageLoadingState';
+import { HouseholdTaskCard } from '../../src/components/tasks/HouseholdTaskCard';
+import { NewTaskAssignee } from '../../src/components/tasks/NewTaskAssignee';
 import { TaskDueSoonSummary } from '../../src/components/tasks/TaskDueSoonSummary';
 import { TaskListHeader } from '../../src/components/tasks/TaskListHeader';
-import { MutedText } from '../../src/components/common/MutedText';
-import { PageHeading } from '../../src/components/common/PageHeading';
 import { useTasksController } from '../../src/hooks/useTasksController';
-import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { useAuthStore } from '../../src/state/useAuthStore';
 
 export default function TasksScreen() {
   const user = useAuthStore((state) => state.user);
-  const isOnline = useNetworkStatus();
   const {
     household,
     tasks,
     members,
-    deadline,
-    draftAssigneeId,
-    draftAssigneeName,
-    isDraftActive,
-    draftKey,
+    draft,
+    isOnline,
     isLoading,
-    isSaving,
+    isBusy,
     isDeletingCompleted,
     pendingTaskIds,
     error,
-    handleCommitNewTask,
-    handleAddNewTask,
     handleEditTask,
     handleToggleTask,
-    handleUpdateTaskDeadline,
     handleAssigneeChange,
+    handleUpdateTaskDeadline,
     handleDeleteCompletedTasks,
-    updateDraftMessage,
-    updateDraftDeadline,
-    updateDraftAssignee,
   } = useTasksController(user);
 
   if (isLoading) return <PageLoadingState />;
@@ -71,50 +61,48 @@ export default function TasksScreen() {
           <HouseholdTaskCard
             key={task.id}
             task={task}
+            members={members}
             disabled={!isOnline || isDeletingCompleted || pendingTaskIds.has(task.id)}
             onToggle={() => { void handleToggleTask(task); }}
             onEdit={(message) => handleEditTask(task, message)}
-            onDeadlineChange={(value) => { void handleUpdateTaskDeadline(task, value); }}
-            members={members}
+            onDeadlineChange={(dueDate) => { void handleUpdateTaskDeadline(task, dueDate); }}
             onAssigneeChange={(assigneeId) => { void handleAssigneeChange(task, assigneeId); }}
           />
         ))}
-        {isDraftActive ? (
+        {draft.isActive ? (
           <>
             <NewListEntryRow
-              key={draftKey}
+              key={draft.rowKey}
               accessibilityLabel="New task"
               placeholder="New task"
-              onDraftChange={updateDraftMessage}
-              onCommit={handleCommitNewTask}
+              onDraftChange={draft.setText}
+              onCommit={draft.commit}
               disabled={!isOnline}
               trailingAccessory={(focusInput) => (
                 <DatePickerField
                   label="Optional due date"
-                  value={deadline}
+                  value={draft.dueDate}
                   compact
-                  onChange={updateDraftDeadline}
+                  onChange={draft.setDueDate}
                   onClose={focusInput}
                 />
               )}
             />
             <NewTaskAssignee
               members={members}
-              assigneeId={draftAssigneeId}
-              assigneeName={draftAssigneeName}
+              assigneeId={draft.assigneeId}
+              assigneeName={draft.assigneeName}
               disabled={!isOnline}
-              onChange={updateDraftAssignee}
+              onChange={draft.setAssignee}
             />
           </>
         ) : null}
         <AddNewListEntryButton
           accessibilityLabel="Add new task"
-          disabled={!isOnline || isSaving || isDeletingCompleted}
-          onPress={() => { void handleAddNewTask(); }}
+          disabled={!isOnline || isBusy}
+          onPress={() => { void draft.addNew(); }}
         />
       </ListGroup>
     </PageContainer>
   );
 }
-
-

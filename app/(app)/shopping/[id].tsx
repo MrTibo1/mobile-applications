@@ -1,49 +1,45 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { AddNewListEntryButton } from '../../../src/components/common/AddNewListEntryButton';
-import { FeedbackMessage } from '../../../src/components/common/FeedbackMessage';
-import { ListGroup } from '../../../src/components/shopping/ListGroup';
-import { NewListEntryRow } from '../../../src/components/shopping/NewListEntryRow';
-import { PageContainer } from '../../../src/components/common/PageContainer';
-import { PageLoadingState } from '../../../src/components/common/PageLoadingState';
 import { BackButton } from '../../../src/components/common/BackButton';
+import { FeedbackMessage } from '../../../src/components/common/FeedbackMessage';
+import { ListGroup } from '../../../src/components/common/ListGroup';
 import { MutedText } from '../../../src/components/common/MutedText';
+import { NewListEntryRow } from '../../../src/components/common/NewListEntryRow';
+import { PageContainer } from '../../../src/components/common/PageContainer';
 import { PageHeading } from '../../../src/components/common/PageHeading';
+import { PageLoadingState } from '../../../src/components/common/PageLoadingState';
 import { MoveToStockDialog } from '../../../src/components/shopping/MoveToStockDialog';
 import { ShoppingListItemRow } from '../../../src/components/shopping/ShoppingListItemRow';
 import { Text } from '../../../src/components/primitives/Text';
 import { useMoveToStock } from '../../../src/hooks/useMoveToStock';
 import { useShoppingListController } from '../../../src/hooks/useShoppingListController';
-import { useNetworkStatus } from '../../../src/hooks/useNetworkStatus';
 import { useAuthStore } from '../../../src/state/useAuthStore';
+
+const SHOPPING_PAGE = '/shopping' as Href;
 
 export default function ShoppingListDetailScreen() {
   const user = useAuthStore((state) => state.user);
-  const isOnline = useNetworkStatus();
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
     household,
     list,
-    items,
-    isDraftActive,
-    draftKey,
+    draft,
+    isOnline,
     isLoading,
-    isSaving,
+    isBusy,
     pendingItemIds,
     error,
-    handleCommitNewItem,
-    handleAddNewItem,
     handleEditItem,
     handleToggleItem,
-    reloadList,
-    updateDraftItemName,
+    reload,
   } = useShoppingListController(user, Number(id));
-  const move = useMoveToStock(household?.id, reloadList);
+  const move = useMoveToStock(household?.id, reload);
 
   if (isLoading) return <PageLoadingState />;
-  if (!household || !list || !user) {
+  if (!household || !list) {
     return (
       <PageContainer safeArea={false}>
-        <BackButton label="All shopping lists" onPress={() => router.replace('/shopping' as Href)} />
+        <BackButton label="All shopping lists" onPress={() => router.replace(SHOPPING_PAGE)} />
         <FeedbackMessage message={error || 'Shopping list details are unavailable.'} />
       </PageContainer>
     );
@@ -51,17 +47,18 @@ export default function ShoppingListDetailScreen() {
 
   return (
     <PageContainer safeArea={false}>
-      <BackButton label="All shopping lists" onPress={() => router.replace('/shopping' as Href)} />
+      <BackButton label="All shopping lists" onPress={() => router.replace(SHOPPING_PAGE)} />
       <PageHeading title={list.title} />
       <MutedText size="sm">
         Updated by {list.updatedByName} · {new Date(list.updatedAt).toLocaleString()}
       </MutedText>
-      <FeedbackMessage message={error || (move.pendingMove ? '' : move.error)} />
-      <Text size="lg" weight="bold">Items ({items.length})</Text>
+      <FeedbackMessage message={error} />
+      {move.pendingMove ? null : <FeedbackMessage message={move.error} />}
+      <Text size="lg" weight="bold">Items ({list.items.length})</Text>
       <ListGroup>
-        {items.length === 0 ? (
+        {list.items.length === 0 ? (
           <MutedText>No items yet. Add one to get started.</MutedText>
-        ) : items.map((item) => (
+        ) : list.items.map((item) => (
           <ShoppingListItemRow
             key={item.id}
             item={item}
@@ -71,22 +68,22 @@ export default function ShoppingListDetailScreen() {
             onMoveToStock={() => { void move.startMove(item); }}
           />
         ))}
-        {isDraftActive ? (
+        {draft.isActive ? (
           <NewListEntryRow
-            key={draftKey}
+            key={draft.rowKey}
             accessibilityLabel="New shopping item"
             placeholder="New item"
             maxLength={160}
             autoCapitalize="sentences"
-            onDraftChange={updateDraftItemName}
-            onCommit={handleCommitNewItem}
+            onDraftChange={draft.setText}
+            onCommit={draft.commit}
             disabled={!isOnline}
           />
         ) : null}
         <AddNewListEntryButton
           accessibilityLabel="Add new shopping item"
-          disabled={!isOnline || isSaving}
-          onPress={() => { void handleAddNewItem(); }}
+          disabled={!isOnline || isBusy}
+          onPress={() => { void draft.addNew(); }}
         />
       </ListGroup>
       {move.pendingMove ? (

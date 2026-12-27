@@ -1,4 +1,4 @@
-const CACHE_NAME = 'household-pwa-v4';
+const CACHE_NAME = 'household-pwa-v5';
 const APP_SHELL = [
   '',
   'manifest.json',
@@ -21,7 +21,7 @@ const APP_ROUTES = [
   '+not-found',
   'shopping/[id]',
   'stock/[id]',
-  'details/[id]',
+
 ];
 
 function appUrl(path) {

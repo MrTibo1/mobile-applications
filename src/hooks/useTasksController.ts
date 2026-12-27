@@ -1,457 +1,171 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { router, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { getHouseholdMembers, type HouseholdMember } from '../services/householdService';
 import {
   createTask,
   deleteCompletedTasks,
+  dueDateToTimestamp,
   getTasks,
-  setTaskAssignee,
-  setTaskCompleted,
-  taskDeadlineToTimestamp,
-  updateTaskDeadline,
-  updateTaskMessage,
+  updateTask,
   type HouseholdTask,
+  type TaskChanges,
 } from '../services/taskService';
-import { getHouseholdMembers, type HouseholdMember } from '../services/householdService';
-import { getOfflineSnapshot, saveOfflineSnapshot } from '../services/offlineCache';
-import { useHouseholdShell } from '../state/HouseholdShellContext';
-import { reportNetworkFailure, useNetworkStatus } from './useNetworkStatus';
 import type { User } from '../types/User';
+import { getErrorMessage } from '../utils/errors';
+import { useHouseholdData } from './useHouseholdData';
+import { useNewEntryDraft } from './useNewEntryDraft';
+import { reportNetworkFailure } from './useNetworkStatus';
+import { useOnlineAction } from './useOnlineAction';
+import { useOptimisticChanges } from './useOptimisticChanges';
 
+interface SavedTasks {
+  tasks: HouseholdTask[];
+}
+
+/** The parts of a new task besides its text. */
+interface TaskDraftDetails {
+  dueDate: string;
+  assigneeId: string | null;
+}
+
+const EMPTY_DRAFT: TaskDraftDetails = { dueDate: '', assigneeId: null };
+
+const MESSAGES = {
+  notSaved: 'No saved tasks are available. Connect to the internet to load tasks.',
+  showingSaved: 'Unable to refresh tasks. Showing the saved copy.',
+  loadFailed: 'Unable to load tasks.',
+};
+
+async function fetchTasks(householdId: number): Promise<SavedTasks> {
+  return { tasks: await getTasks(householdId) };
+}
+
+/** Orders by due date with undated tasks last. */
+function compareDeadlines(first: string | null, second: string | null): number {
+  if (first === second) return 0;
+  if (first === null) return 1;
+  if (second === null) return -1;
+  return first.localeCompare(second);
+}
+
+/** Open tasks first, then by due date, then the most recently changed. */
 function sortTasks(tasks: HouseholdTask[]): HouseholdTask[] {
-  return [...tasks].sort((first, second) => {
-    const completionOrder = Number(first.isCompleted) - Number(second.isCompleted);
-    if (completionOrder !== 0) return completionOrder;
-    if (first.deadline === null || second.deadline === null) {
-      if (first.deadline !== second.deadline) return first.deadline === null ? 1 : -1;
-    } else {
-      const dueDateOrder = first.deadline.localeCompare(second.deadline);
-      if (dueDateOrder !== 0) return dueDateOrder;
-    }
-    return second.updatedAt.localeCompare(first.updatedAt);
-  });
+  return [...tasks].sort((first, second) =>
+    Number(first.isCompleted) - Number(second.isCompleted) ||
+    compareDeadlines(first.deadline, second.deadline) ||
+    second.updatedAt.localeCompare(first.updatedAt));
 }
 
 export function useTasksController(user: User | null) {
-  const { household, isLoading: isHouseholdLoading } = useHouseholdShell();
-  const isOnline = useNetworkStatus();
-  const [tasks, setTasks] = useState<HouseholdTask[]>([]);
+  const action = useOnlineAction();
+  const { isOnline, isBusy, error, setError, run, refresh } = action;
+  const { household, data, setData, isLoading, reload } = useHouseholdData({
+    cacheKey: user ? `tasks:${user.id}` : '',
+    fetchData: fetchTasks,
+    messages: MESSAGES,
+    action,
+  });
+  const { pendingIds, applyChange } = useOptimisticChanges(action);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
-  const [deadline, setDeadline] = useState('');
-  const [isDraftActive, setIsDraftActive] = useState(false);
-  const [draftKey, setDraftKey] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [draftDetails, setDraftDetails] = useState(EMPTY_DRAFT);
   const [isDeletingCompleted, setIsDeletingCompleted] = useState(false);
-  const [pendingTaskIds, setPendingTaskIds] = useState<Set<number>>(() => new Set());
-  const [error, setError] = useState('');
-  const [draftAssigneeId, setDraftAssigneeId] = useState<string | null>(null);
-  const draftMessage = useRef('');
-  const draftDeadline = useRef('');
-  const draftAssignee = useRef<string | null>(null);
-  const taskSaveInProgress = useRef(false);
-  const cacheKey = user ? `tasks:${user.id}` : '';
 
-  const loadTasks = useCallback(async (householdId: number) => {
-    setTasks(await getTasks(householdId));
-  }, []);
-
-  useEffect(() => {
-    if (!user || isHouseholdLoading) return;
-    let active = true;
-
-    const load = async () => {
-      if (!household) {
-        if (isOnline) {
-          router.replace('/(app)/household' as Href);
-        } else {
-          setError('No saved household is available while offline.');
-        }
-        setIsLoading(false);
-        return;
-      }
-
-      if (!isOnline) {
-        const snapshot = await getOfflineSnapshot<{ tasks: HouseholdTask[] }>(cacheKey);
-        if (active && snapshot) {
-          setError('');
-          setTasks(snapshot.tasks);
-        } else if (active) {
-          setError('No saved tasks are available. Connect to the internet to load tasks.');
-        }
-        if (active) setIsLoading(false);
-        return;
-      }
-
-      setError('');
-      try {
-        const result = await getTasks(household.id);
-        if (active) setTasks(result);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        const snapshot = await getOfflineSnapshot<{ tasks: HouseholdTask[] }>(cacheKey);
-        if (active && snapshot) {
-          setTasks(snapshot.tasks);
-          setError('Unable to refresh tasks. Showing the saved copy.');
-        } else if (active) {
-          setError(loadError instanceof Error ? loadError.message : 'Unable to load tasks.');
-        }
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    };
-
-    void load();
-    return () => { active = false; };
-  }, [cacheKey, household, isHouseholdLoading, isOnline, user]);
-
-  useEffect(() => {
-    if (!isLoading && household && user) {
-      void saveOfflineSnapshot(cacheKey, { household, tasks });
-    }
-  }, [cacheKey, household, isLoading, tasks, user]);
-
-  /**
-   * Loads the household members offered by the assignee picker (Story_001, CAP-001).
-   * Only runs online: assigning is online-only (DEC-006), so the list is not cached.
-   */
+  /** Loads the members offered as assignees. Assigning is online only, so they are not cached (DEC-006). */
   useEffect(() => {
     if (!household || !isOnline) return undefined;
-    let active = true;
+    let isActive = true;
 
     getHouseholdMembers(household.id, household.ownerId)
-      .then((result) => { if (active) setMembers(result); })
+      .then((result) => { if (isActive) setMembers(result); })
       .catch((memberError: unknown) => {
         reportNetworkFailure(memberError);
-        if (active) setError('Unable to load household members for assigning tasks.');
+        if (isActive) setError('Unable to load household members for assigning tasks.');
       });
+    return () => { isActive = false; };
+  }, [household, isOnline, setError]);
 
-    return () => { active = false; };
-  }, [household, isOnline]);
+  const findMemberName = (memberId: string | null): string | null =>
+    members.find((member) => member.id === memberId)?.name ?? null;
 
-  /** Clears the new-task draft: text, due date and assignee (Story_002). */
-  const resetDraftFields = () => {
-    draftMessage.current = '';
-    draftDeadline.current = '';
-    draftAssignee.current = null;
-    setDeadline('');
-    setDraftAssigneeId(null);
+  const replaceTask = (task: HouseholdTask) => setData((current) => current && {
+    tasks: sortTasks(current.tasks.map((other) => other.id === task.id ? task : other)),
+  });
+
+  /** Shows a change to a task at once, saves it, and restores the task when saving fails. */
+  const changeTask = async (task: HouseholdTask, changes: TaskChanges): Promise<boolean> => {
+    if (!household || !user) return false;
+    const changedTask: HouseholdTask = {
+      ...task,
+      ...changes,
+      assignedToName: changes.assignedTo === undefined ? task.assignedToName : findMemberName(changes.assignedTo),
+      updatedBy: user.id,
+      updatedByName: user.name,
+      updatedAt: new Date().toISOString(),
+    };
+    return applyChange({
+      id: task.id,
+      show: () => replaceTask(changedTask),
+      undo: () => replaceTask(task),
+      save: () => updateTask(household.id, task.id, changes),
+      reload,
+      failureMessage: 'Unable to update task.',
+    });
   };
 
-  const persistTask = async (
-    message: string,
-    dueDate: string,
-    assigneeId: string | null,
-  ): Promise<boolean> => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return false;
-    }
-    if (!household || !user || !message.trim() || taskSaveInProgress.current) return false;
-    taskSaveInProgress.current = true;
-    setError('');
-    setIsSaving(true);
+  const handleUpdateTaskDeadline = async (task: HouseholdTask, dueDate: string) => {
     try {
-      await createTask(household.id, user.id, message, dueDate, assigneeId);
-      try {
-        await loadTasks(household.id);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        setError(
-          loadError instanceof Error
-            ? `The task was added, but the list could not be refreshed: ${loadError.message}`
-            : 'The task was added, but the list could not be refreshed.',
-        );
-      }
-      return true;
-    } catch (saveError) {
-      reportNetworkFailure(saveError);
-      setError(saveError instanceof Error ? saveError.message : 'Unable to add task.');
-      return false;
-    } finally {
-      taskSaveInProgress.current = false;
-      setIsSaving(false);
+      await changeTask(task, { deadline: dueDateToTimestamp(dueDate) });
+    } catch (dateError) {
+      setError(getErrorMessage(dateError, 'Enter a valid due date.'));
     }
   };
 
-  const handleCommitNewTask = async (message: string): Promise<boolean> => {
-    if (!message.trim()) {
-      resetDraftFields();
-      setIsDraftActive(false);
-      return true;
-    }
-
-    const saved = await persistTask(message, draftDeadline.current, draftAssignee.current);
-    if (saved) {
-      resetDraftFields();
-      setIsDraftActive(false);
-    }
-    return saved;
-  };
-
-  const handleAddNewTask = async () => {
-    if (!isDraftActive) {
-      resetDraftFields();
-      setDraftKey((current) => current + 1);
-      setIsDraftActive(true);
-      return;
-    }
-
-    const message = draftMessage.current.trim();
-    if (!message) {
-      setDraftKey((current) => current + 1);
-      setIsDraftActive(true);
-      return;
-    }
-
-    const saved = await persistTask(message, draftDeadline.current, draftAssignee.current);
-    if (saved) {
-      resetDraftFields();
-      setDraftKey((current) => current + 1);
-      setIsDraftActive(true);
-    }
-  };
-
-  const handleEditTask = async (task: HouseholdTask, message: string): Promise<boolean> => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return false;
-    }
-    if (!household || !user || !message.trim()) return false;
-    setError('');
-    try {
-      await updateTaskMessage(household.id, task.id, user.id, message);
-      const updatedAt = new Date().toISOString();
-      setTasks((current) => sortTasks(current.map((item) => item.id === task.id
-        ? { ...item, message: message.trim(), updatedBy: user.id, updatedByName: user.name, updatedAt }
-        : item)));
-      try {
-        await loadTasks(household.id);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        setError(
-          loadError instanceof Error
-            ? `The task was updated, but the list could not be refreshed: ${loadError.message}`
-            : 'The task was updated, but the list could not be refreshed.',
-        );
-      }
-      return true;
-    } catch (updateError) {
-      reportNetworkFailure(updateError);
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update task.');
-      return false;
-    }
-  };
-
-  const handleToggleTask = async (task: HouseholdTask) => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return;
-    }
-    if (!household || !user || pendingTaskIds.has(task.id)) return;
-
-    const isCompleted = !task.isCompleted;
-    const updatedAt = new Date().toISOString();
-    setError('');
-    setPendingTaskIds((current) => new Set(current).add(task.id));
-    setTasks((current) => sortTasks(current.map((item) => item.id === task.id
-      ? { ...item, isCompleted, updatedBy: user.id, updatedByName: user.name, updatedAt }
-      : item)));
-
-    try {
-      await setTaskCompleted(household.id, task.id, user.id, isCompleted);
-      await loadTasks(household.id);
-    } catch (updateError) {
-      reportNetworkFailure(updateError);
-      setTasks((current) => sortTasks(current.map((item) => item.id === task.id ? task : item)));
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update task.');
-    } finally {
-      setPendingTaskIds((current) => {
-        const next = new Set(current);
-        next.delete(task.id);
-        return next;
+  const saveNewTask = async (message: string): Promise<boolean> => {
+    if (!household || !user) return false;
+    return run(async () => {
+      await createTask(household.id, user.id, {
+        message,
+        dueDate: draftDetails.dueDate,
+        assignedTo: draftDetails.assigneeId,
       });
-    }
-  };
-
-  const handleUpdateTaskDeadline = async (task: HouseholdTask, deadlineValue: string) => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return;
-    }
-    if (!household || !user || pendingTaskIds.has(task.id)) return;
-
-    let timestamp: string | null;
-    try {
-      timestamp = taskDeadlineToTimestamp(deadlineValue);
-    } catch (updateError) {
-      setError(updateError instanceof Error ? updateError.message : 'Enter a valid due date.');
-      return;
-    }
-
-    const updatedAt = new Date().toISOString();
-    setError('');
-    setPendingTaskIds((current) => new Set(current).add(task.id));
-    setTasks((current) => sortTasks(current.map((item) => item.id === task.id
-      ? {
-        ...item,
-        deadline: timestamp,
-        updatedBy: user.id,
-        updatedByName: user.name,
-        updatedAt,
-      }
-      : item)));
-
-    try {
-      await updateTaskDeadline(household.id, task.id, user.id, deadlineValue);
-      try {
-        await loadTasks(household.id);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        setError(
-          loadError instanceof Error
-            ? `The due date was updated, but the list could not be refreshed: ${loadError.message}`
-            : 'The due date was updated, but the list could not be refreshed.',
-        );
-      }
-    } catch (updateError) {
-      reportNetworkFailure(updateError);
-      setTasks((current) => sortTasks(current.map((item) => item.id === task.id ? task : item)));
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update due date.');
-    } finally {
-      setPendingTaskIds((current) => {
-        const next = new Set(current);
-        next.delete(task.id);
-        return next;
-      });
-    }
-  };
-
-  /**
-   * Sets or clears the assignee of a task (Story_001, CAP-001/CAP-002).
-   *
-   * Online only (DEC-006). Shows the new assignee immediately and restores the previous task
-   * if the save fails, for example when the chosen member has just left the household (AF-ASSIGN-001).
-   * Message, due date and completed state are not touched (BR-ASSIGN-004).
-   */
-  const handleAssigneeChange = async (task: HouseholdTask, assigneeId: string | null) => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return;
-    }
-    if (!household || !user || pendingTaskIds.has(task.id)) return;
-
-    const assigneeName = assigneeId === null
-      ? null
-      : members.find((member) => member.id === assigneeId)?.name ?? 'Household member';
-    const updatedAt = new Date().toISOString();
-    setError('');
-    setPendingTaskIds((current) => new Set(current).add(task.id));
-    setTasks((current) => sortTasks(current.map((item) => item.id === task.id
-      ? {
-        ...item,
-        assignedTo: assigneeId,
-        assignedToName: assigneeName,
-        updatedBy: user.id,
-        updatedByName: user.name,
-        updatedAt,
-      }
-      : item)));
-
-    try {
-      await setTaskAssignee(household.id, task.id, user.id, assigneeId);
-      try {
-        await loadTasks(household.id);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        setError(
-          loadError instanceof Error
-            ? `The assignee was updated, but the list could not be refreshed: ${loadError.message}`
-            : 'The assignee was updated, but the list could not be refreshed.',
-        );
-      }
-    } catch (updateError) {
-      reportNetworkFailure(updateError);
-      setTasks((current) => sortTasks(current.map((item) => item.id === task.id ? task : item)));
-      setError(updateError instanceof Error ? updateError.message : 'Unable to update the assignee.');
-    } finally {
-      setPendingTaskIds((current) => {
-        const next = new Set(current);
-        next.delete(task.id);
-        return next;
-      });
-    }
+      await refresh(reload);
+    }, 'Unable to add task.');
   };
 
   const handleDeleteCompletedTasks = async () => {
-    if (!isOnline) {
-      setError('You are offline. Reconnect to save changes.');
-      return;
-    }
-    if (!household || isDeletingCompleted) return;
-    setError('');
+    if (!household) return;
     setIsDeletingCompleted(true);
-    try {
+    await run(async () => {
       await deleteCompletedTasks(household.id);
-      setTasks((current) => current.filter((task) => !task.isCompleted));
-      try {
-        await loadTasks(household.id);
-      } catch (loadError) {
-        reportNetworkFailure(loadError);
-        setError(
-          loadError instanceof Error
-            ? `Completed tasks were deleted, but the list could not be refreshed: ${loadError.message}`
-            : 'Completed tasks were deleted, but the list could not be refreshed.',
-        );
-      }
-    } catch (deleteError) {
-      reportNetworkFailure(deleteError);
-      setError(deleteError instanceof Error ? deleteError.message : 'Unable to delete completed tasks.');
-    } finally {
-      setIsDeletingCompleted(false);
-    }
+      setData((current) => current && { tasks: current.tasks.filter((task) => !task.isCompleted) });
+      await refresh(reload);
+    }, 'Unable to delete completed tasks.');
+    setIsDeletingCompleted(false);
   };
 
-  const updateDraftMessage = (message: string) => {
-    draftMessage.current = message;
-    setError('');
-  };
-
-  const updateDraftDeadline = (value: string) => {
-    draftDeadline.current = value;
-    setDeadline(value);
-  };
-
-  /** Remembers who the task being drafted will be assigned to, or null for nobody (Story_002). */
-  const updateDraftAssignee = (assigneeId: string | null) => {
-    draftAssignee.current = assigneeId;
-    setDraftAssigneeId(assigneeId);
-  };
-
-  const draftAssigneeName = members.find((member) => member.id === draftAssigneeId)?.name ?? null;
+  const newEntry = useNewEntryDraft({ save: saveNewTask, onReset: () => setDraftDetails(EMPTY_DRAFT) });
 
   return {
     household,
-    tasks,
+    tasks: data?.tasks ?? [],
     members,
-    deadline,
-    draftAssigneeId,
-    draftAssigneeName,
-    isDraftActive,
-    draftKey,
+    /** The task being typed at the end of the list. */
+    draft: {
+      ...newEntry,
+      ...draftDetails,
+      assigneeName: findMemberName(draftDetails.assigneeId),
+      setDueDate: (dueDate: string) => setDraftDetails((current) => ({ ...current, dueDate })),
+      setAssignee: (assigneeId: string | null) => setDraftDetails((current) => ({ ...current, assigneeId })),
+    },
+    isOnline,
     isLoading,
-    isSaving,
+    isBusy,
     isDeletingCompleted,
-    pendingTaskIds,
+    pendingTaskIds: pendingIds,
     error,
-    handleCommitNewTask,
-    handleAddNewTask,
-    handleEditTask,
-    handleToggleTask,
+    handleEditTask: (task: HouseholdTask, message: string) => changeTask(task, { message: message.trim() }),
+    handleToggleTask: (task: HouseholdTask) => changeTask(task, { isCompleted: !task.isCompleted }),
+    handleAssigneeChange: (task: HouseholdTask, assignedTo: string | null) => changeTask(task, { assignedTo }),
     handleUpdateTaskDeadline,
-    handleAssigneeChange,
     handleDeleteCompletedTasks,
-    updateDraftMessage,
-    updateDraftDeadline,
-    updateDraftAssignee,
   };
 }

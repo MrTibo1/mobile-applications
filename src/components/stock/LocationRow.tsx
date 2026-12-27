@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import type { StorageLocation } from '../../services/storageLocationService';
 import { DeleteButton } from '../common/DeleteButton';
 import { Card } from '../primitives/Card';
-import { EditableListText } from '../shopping/EditableListText';
+import { EditableListText } from '../common/EditableListText';
 
 interface LocationRowProps {
   location: StorageLocation;

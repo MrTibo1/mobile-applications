@@ -1,10 +1,7 @@
-import type { Database } from './database.types';
 import { getSupabaseClient } from './supabaseClient';
+import type { TableRow } from './tableRow';
 
-type StockItemRow = Omit<
-  Database['public']['Tables']['stock_items']['Row'],
-  'household_id' | 'updated_at' | 'updated_by'
->;
+type StockItemRow = Omit<TableRow<'stock_items'>, 'household_id' | 'updated_at' | 'updated_by'>;
 
 export interface StockItem {
   id: number;

@@ -5,7 +5,7 @@ import { MutedText } from '../../../src/components/common/MutedText';
 import { PageContainer } from '../../../src/components/common/PageContainer';
 import { PageHeading } from '../../../src/components/common/PageHeading';
 import { PageLoadingState } from '../../../src/components/common/PageLoadingState';
-import { ListGroup } from '../../../src/components/shopping/ListGroup';
+import { ListGroup } from '../../../src/components/common/ListGroup';
 import { LocationRow } from '../../../src/components/stock/LocationRow';
 import { NewLocationForm } from '../../../src/components/stock/NewLocationForm';
 import { useStorageLocationsController } from '../../../src/hooks/useStorageLocationsController';

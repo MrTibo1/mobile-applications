@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { PendingHouseholdInvite } from '../../services/householdService';
-import { ListGroup } from '../shopping/ListGroup';
+import { ListGroup } from '../common/ListGroup';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
 

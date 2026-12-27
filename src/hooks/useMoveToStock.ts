@@ -12,7 +12,7 @@ interface PendingMove {
 
 /** Moves a checked shopping item into stock after asking for the quantity (Story_011, CAP-006). */
 export function useMoveToStock(householdId: number | undefined, onMoved: () => Promise<void>) {
-  const { isBusy, error, setError, run } = useOnlineAction();
+  const { isBusy, error, setError, run, refresh } = useOnlineAction();
   const [pendingMove, setPendingMove] = useState<PendingMove | null>(null);
   const [quantityText, setQuantityText] = useState('1');
 
@@ -39,7 +39,7 @@ export function useMoveToStock(householdId: number | undefined, onMoved: () => P
     );
     if (!isMoved) return;
     setPendingMove(null);
-    await run(onMoved, 'The item was moved, but the list could not be refreshed.');
+    await refresh(onMoved);
   };
 
   return {

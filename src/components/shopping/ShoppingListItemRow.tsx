@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ShoppingListItem } from '../../services/shoppingService';
 import { Card } from '../primitives/Card';
-import { EditableListText } from './EditableListText';
+import { EditableListText } from '../common/EditableListText';
 import { Text } from '../primitives/Text';
 
 interface ShoppingListItemRowProps {

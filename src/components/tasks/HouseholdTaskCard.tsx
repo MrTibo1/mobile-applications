@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
 import type { HouseholdTask } from '../../services/taskService';
-import { TaskAssigneePicker } from '../tasks/TaskAssigneePicker';
-import { TaskDueBadge } from '../tasks/TaskDueBadge';
+import { TaskAssigneePicker } from './TaskAssigneePicker';
+import { TaskDueBadge } from './TaskDueBadge';
 import { DatePickerField } from '../common/DatePickerField';
-import { EditableListText } from '../shopping/EditableListText';
+import { EditableListText } from '../common/EditableListText';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
 

@@ -1,3 +1,4 @@
+import { getProfileNames } from './profileService';
 import { getSupabaseClient } from './supabaseClient';
 
 export interface Household {
@@ -48,33 +49,20 @@ export async function getHouseholdMembers(
   householdId: number,
   ownerId: string,
 ): Promise<HouseholdMember[]> {
-  const client = getSupabaseClient();
-  const { data: memberships, error: membershipError } = await client
+  const { data: memberships, error } = await getSupabaseClient()
     .from('household_members')
     .select('user_id, joined_at')
     .eq('household_id', householdId)
     .order('joined_at', { ascending: true });
+  if (error) throw error;
 
-  if (membershipError) throw membershipError;
-  if (!memberships?.length) return [];
-
-  const { data: profiles, error: profileError } = await client
-    .from('profiles')
-    .select('id, username, full_name')
-    .in('id', memberships.map((membership) => membership.user_id));
-
-  if (profileError) throw profileError;
-  const profilesById = new Map(profiles.map((profile) => [profile.id, profile]));
-
-  return memberships.map((membership) => {
-    const profile = profilesById.get(membership.user_id);
-    return {
-      id: membership.user_id,
-      name: profile?.username || profile?.full_name || 'Household member',
-      isOwner: membership.user_id === ownerId,
-      joinedAt: membership.joined_at,
-    };
-  });
+  const nameOf = await getProfileNames(memberships.map((membership) => membership.user_id));
+  return memberships.map((membership) => ({
+    id: membership.user_id,
+    name: nameOf(membership.user_id),
+    isOwner: membership.user_id === ownerId,
+    joinedAt: membership.joined_at,
+  }));
 }
 
 export async function createHousehold(name: string, ownerId: string): Promise<Household> {
