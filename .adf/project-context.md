@@ -46,12 +46,18 @@ A demo account exists for the live site (credentials in `README.md`).
 Layered, with each layer in its own folder under `src/`:
 - `app/`: screens and layouts (expo-router).
 - `src/hooks/`: screen controllers (`useTasksController`, `useShoppingListController`, `useHouseholdOverviewController`, `useNetworkStatus`). They hold screen logic, call services, and read/write the offline cache.
-- `src/services/`: data access, one file per domain (`authService`, `householdService`, `taskService`, `shoppingService`, `itemService`), plus `offlineCache.ts` (AsyncStorage snapshots under prefix `household-manager:offline:`).
+- `src/services/`: data access, one file per domain (`authService`, `householdService`, `taskService`, `shoppingService`, `stockService`, `storageLocationService`, `profileService`), plus `offlineCache.ts` (AsyncStorage snapshots under prefix `household-manager:offline:`).
 - `src/state/`: global state (zustand store, context).
 - `src/components/`: `primitives/` (design-system building blocks with Storybook stories), `common/`, and feature folders `tasks/`, `shopping/`, `household/`.
-- `src/types/`: shared types (`User`, `Item`).
+- `src/types/`: shared types (`User`).
 
-Offline pattern: controllers load from Supabase when online and fall back to a cached snapshot (key like `tasks:<userId>`) when offline; saved server data refreshes the snapshot.
+Shared building blocks (use these before writing new ones):
+- `useHouseholdData`: loads data for a page and keeps the offline copy.
+- `useOnlineAction`: runs a save with busy state, error message and offline check.
+- `useOptimisticChanges`: shows a list change at once and restores it when saving fails.
+- `useNewEntryDraft`: the "new entry" row at the end of a list.
+- `profileService`: the only place that decides what a member is called.
+- `Dialog`, `ConfirmDialog`, `PageHeading`, `src/theme/colors.ts`: shared look.
 
 ### Development conventions
 - **No styling in pages:** files under `app/` only put components together; all styling (`StyleSheet`, `style` props, colour values) happens in components under `src/components/`. The rules are kept in `CLAUDE.md`.
