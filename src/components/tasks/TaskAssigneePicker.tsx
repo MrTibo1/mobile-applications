@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
 import { Text } from '../primitives/Text';
 
-interface TaskAssigneePickerProps {
+export interface TaskAssigneePickerProps {
   /** Household members the task can be assigned to. */
   members: HouseholdMember[];
   /** Id of the current assignee, or null when the task is unassigned. */

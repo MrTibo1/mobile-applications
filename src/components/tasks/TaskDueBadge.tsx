@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
 import { Text } from '../primitives/Text';
 
 interface TaskDueBadgeProps {
@@ -6,34 +7,25 @@ interface TaskDueBadgeProps {
   isCompleted: boolean;
 }
 
-export function daysUntilDeadline(deadline: string): number | null {
-  const dueDate = new Date(deadline);
-  if (Number.isNaN(dueDate.getTime())) return null;
-
-  const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const dueDay = Date.UTC(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate());
-  return Math.round((dueDay - today) / 86_400_000);
+/** Describes a due date from yesterday or earlier up to a few days ahead. */
+function describeDueDate(daysLeft: number): string {
+  if (daysLeft < 0) return `Overdue by ${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'}`;
+  if (daysLeft === 0) return 'Due today';
+  if (daysLeft === 1) return 'Due tomorrow';
+  return `Due in ${daysLeft} days`;
 }
 
 export function TaskDueBadge({ deadline, isCompleted }: TaskDueBadgeProps) {
   if (!deadline || isCompleted) return null;
 
-  const daysLeft = daysUntilDeadline(deadline);
-  if (daysLeft === null || daysLeft > 3) return null;
+  const daysLeft = daysFromToday(deadline);
+  if (daysLeft === null || daysLeft > DUE_SOON_DAYS) return null;
 
   const isOverdue = daysLeft < 0;
-  const message = isOverdue
-    ? `Overdue by ${Math.abs(daysLeft)} ${Math.abs(daysLeft) === 1 ? 'day' : 'days'}`
-    : daysLeft === 0
-      ? 'Due today'
-      : daysLeft === 1
-        ? 'Due tomorrow'
-        : `Due in ${daysLeft} days`;
 
   return (
     <View style={[styles.badge, isOverdue ? styles.overdue : styles.upcoming]}>
-      <Text size="sm" weight="bold" color={isOverdue ? '#B42318' : '#8A4B08'}>{message}</Text>
+      <Text size="sm" weight="bold" color={isOverdue ? '#B42318' : '#8A4B08'}>{describeDueDate(daysLeft)}</Text>
     </View>
   );
 }

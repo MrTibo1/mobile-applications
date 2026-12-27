@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
 import type { HouseholdTask } from '../../services/taskService';
+import { timestampToDateKey } from '../../utils/date';
 import { TaskAssigneePicker } from './TaskAssigneePicker';
 import { TaskDueBadge } from './TaskDueBadge';
 import { DatePickerField } from '../common/DatePickerField';
@@ -18,13 +19,6 @@ interface HouseholdTaskCardProps {
   /** Called with the chosen member id, or null to clear the assignee (Story_001). */
   onAssigneeChange: (assigneeId: string | null) => void;
   disabled?: boolean;
-}
-
-function deadlineToDateInput(deadline: string | null): string {
-  if (!deadline) return '';
-  const date = new Date(deadline);
-  if (Number.isNaN(date.getTime())) return '';
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export function HouseholdTaskCard({
@@ -60,7 +54,7 @@ export function HouseholdTaskCard({
             />
             <DatePickerField
               label={`Due date for ${task.message}`}
-              value={deadlineToDateInput(task.deadline)}
+              value={timestampToDateKey(task.deadline)}
               compact
               disabled={disabled}
               onChange={onDeadlineChange}

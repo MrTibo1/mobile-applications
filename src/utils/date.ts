@@ -1,5 +1,8 @@
 const DAY_IN_MS = 86_400_000;
 
+/** Tasks due today through this many days ahead count as due soon. */
+export const DUE_SOON_DAYS = 3;
+
 /** Formats a date as YYYY-MM-DD in local time. */
 export function toDateKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');

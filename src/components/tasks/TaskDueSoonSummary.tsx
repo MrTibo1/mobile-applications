@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import type { HouseholdTask } from '../../services/taskService';
-import { daysUntilDeadline } from './TaskDueBadge';
+import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
 import { Text } from '../primitives/Text';
 
 interface TaskDueSoonSummaryProps {
@@ -18,8 +18,8 @@ interface TaskDueSoonSummaryProps {
  */
 function isDueSoon(task: HouseholdTask): boolean {
   if (task.isCompleted || !task.deadline) return false;
-  const daysLeft = daysUntilDeadline(task.deadline);
-  return daysLeft !== null && daysLeft >= 0 && daysLeft <= 3;
+  const daysLeft = daysFromToday(task.deadline);
+  return daysLeft !== null && daysLeft >= 0 && daysLeft <= DUE_SOON_DAYS;
 }
 
 /**
