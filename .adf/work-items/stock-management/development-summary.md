@@ -28,12 +28,13 @@ Tried in the web app against the live project, signed in as the demo user, after
 - **008:** 12 and 13-digit spelling find the same item; letters refused; an unknown code opens the new-item form with the code filled in.
 - **009:** only the refused-camera message and the typing fallback.
 - **010 and 011:** item added to a list; checked item moved into stock, added to the item with the same name ignoring capitals; new name creates a new item; zero refused.
+- Deleting items works; deleting a location kept its item, shown under "No location".
 - Phone width (375 px) has no sideways scrolling.
 - `tsc --noEmit`, the web export and the Android debug build pass.
 
 ## Not checked
 - Camera scanning on a real phone, in the APK and on the website.
-- Actually deleting an item or a location.
+
 - Two members changing or moving the same item at once.
 - Leaving a household as the last member, with stock.
 - Safari on iPhone may not scan (iOS is not a target, DEC-005); typing the number works.
