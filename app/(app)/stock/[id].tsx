@@ -5,14 +5,19 @@ import { FeedbackMessage } from '../../../src/components/common/FeedbackMessage'
 import { PageContainer } from '../../../src/components/common/PageContainer';
 import { PageHeading } from '../../../src/components/common/PageHeading';
 import { PageLoadingState } from '../../../src/components/common/PageLoadingState';
+import { AddToShoppingList } from '../../../src/components/stock/AddToShoppingList';
 import { StockItemForm } from '../../../src/components/stock/StockItemForm';
+import { useAddToShoppingList } from '../../../src/hooks/useAddToShoppingList';
 import { useStockItemController } from '../../../src/hooks/useStockItemController';
+import { useAuthStore } from '../../../src/state/useAuthStore';
 
 const STOCK_PAGE = '/stock' as Href;
 
 export default function StockItemScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const user = useAuthStore((state) => state.user);
   const {
+    household,
     item,
     values,
     locations,
@@ -25,6 +30,7 @@ export default function StockItemScreen() {
     handleDelete,
     handleAddLocation,
   } = useStockItemController({ itemId: Number(id), returnTo: STOCK_PAGE });
+  const shopping = useAddToShoppingList(user, household?.id);
 
   if (isLoading) return <PageLoadingState />;
   if (!item) {
@@ -40,6 +46,16 @@ export default function StockItemScreen() {
     <PageContainer safeArea={false}>
       <BackButton label="Stock" onPress={() => router.replace(STOCK_PAGE)} />
       <PageHeading title={item.name} />
+      <AddToShoppingList
+        lists={shopping.lists}
+        notice={shopping.notice}
+        error={shopping.error}
+        isBusy={shopping.isBusy}
+        disabled={!isOnline}
+        onOpen={() => { void shopping.showLists(); }}
+        onClose={shopping.hideLists}
+        onChoose={(list) => { void shopping.addToList(list, item.name); }}
+      />
       <StockItemForm
         values={values}
         locations={locations}

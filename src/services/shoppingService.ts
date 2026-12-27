@@ -166,6 +166,9 @@ export async function createShoppingList(
   if (error) throw error;
 }
 
+/** Longest item name the database accepts. */
+const MAX_ITEM_NAME_LENGTH = 160;
+
 export async function createShoppingListItem(
   listId: number,
   userId: string,
@@ -173,6 +176,9 @@ export async function createShoppingListItem(
 ): Promise<void> {
   const cleanName = name.trim();
   if (!cleanName) throw new Error('Enter an item.');
+  if (cleanName.length > MAX_ITEM_NAME_LENGTH) {
+    throw new Error(`This name is too long for a shopping list (maximum ${MAX_ITEM_NAME_LENGTH} characters).`);
+  }
 
   const { error } = await getSupabaseClient().from('shopping_list_items').insert({
     shopping_list_id: listId,
