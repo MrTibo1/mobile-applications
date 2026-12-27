@@ -23,6 +23,7 @@ All eight stories are coded on branch `stock-management`. The database migration
 ## Checked
 - `tsc --noEmit` passes, and the production web export builds with all new pages.
 - The migration applied without errors. Reading it back showed all constraints in place, row-level security on, and no access for visitors who are not signed in.
+- The Android debug build succeeds with the camera package (`assembleDebug`, arm64-v8a only, 2026-12-27). The release build has not been repeated with it.
 - Barcode and quantity parsing tried by hand: 12-digit codes, spaces, decimals with a comma, negative and empty input.
 
 ## Not checked
