@@ -9,6 +9,8 @@ interface ShoppingListItemRowProps {
   disabled?: boolean;
   onToggle: () => void;
   onEdit: (name: string) => Promise<boolean>;
+  /** Starts moving a checked item into stock (Story_011). */
+  onMoveToStock: () => void;
 }
 
 export function ShoppingListItemRow({
@@ -16,6 +18,7 @@ export function ShoppingListItemRow({
   disabled = false,
   onToggle,
   onEdit,
+  onMoveToStock,
 }: ShoppingListItemRowProps) {
   return (
     <Card variant="listItem">
@@ -37,6 +40,17 @@ export function ShoppingListItemRow({
           disabled={disabled}
           completed={item.isCompleted}
         />
+        {item.isCompleted ? (
+          <Pressable
+            style={[styles.moveButton, disabled && styles.disabled]}
+            onPress={onMoveToStock}
+            disabled={disabled}
+            accessibilityRole="button"
+            accessibilityLabel={`Move ${item.name} to stock`}
+          >
+            <Text size="sm" weight="medium" color="#176B5B">Move to stock</Text>
+          </Pressable>
+        ) : null}
       </View>
     </Card>
   );
@@ -46,5 +60,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: '#8A9691', alignItems: 'center', justifyContent: 'center' },
   checkboxDone: { backgroundColor: '#176B5B', borderColor: '#176B5B' },
+  moveButton: { minHeight: 44, flexShrink: 0, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, backgroundColor: '#EDF2EF' },
   disabled: { opacity: 0.7 },
 });

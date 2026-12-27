@@ -93,6 +93,18 @@ export async function findStockItemByBarcode(
   return data ? mapStockItem(data) : null;
 }
 
+/**
+ * Finds the item a shopping item with this name will be added to, or null when a new item will be
+ * created (BR-STOCK-013). Same rule as move_shopping_item_to_stock: ignores case, oldest item wins.
+ */
+export async function findStockItemByName(householdId: number, name: string): Promise<StockItem | null> {
+  const wantedName = name.trim().toLowerCase();
+  const matches = (await getStockItems(householdId))
+    .filter((item) => item.name.trim().toLowerCase() === wantedName)
+    .sort((first, second) => first.id - second.id);
+  return matches[0] ?? null;
+}
+
 /** Names the item that already uses a barcode (AF-STOCK-002). */
 async function createDuplicateBarcodeError(
   householdId: number,

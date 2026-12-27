@@ -104,6 +104,11 @@ export function useShoppingListController(user: User | null, listId: number) {
     setItems(shoppingList.items);
   };
 
+  /** Reloads the open list, for example after an item was moved to stock (Story_011). */
+  const reloadList = async () => {
+    if (list) await refreshList(list.householdId, list.id);
+  };
+
   const persistItem = async (name: string): Promise<boolean> => {
     if (!isOnline) {
       setError('You are offline. Reconnect to save changes.');
@@ -279,6 +284,7 @@ export function useShoppingListController(user: User | null, listId: number) {
     handleAddNewItem,
     handleEditItem,
     handleToggleItem,
+    reloadList,
     updateDraftItemName,
   };
 }
