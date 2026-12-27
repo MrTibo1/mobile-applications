@@ -17,6 +17,7 @@ export function InputField({ label, value, onChangeText, error, ...inputProps }:
     <View style={styles.container}>
       <Text size="sm" weight="medium">{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         {...inputProps}
         value={value}
         onChangeText={onChangeText}

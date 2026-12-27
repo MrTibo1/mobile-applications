@@ -1,6 +1,6 @@
 # Development summary: stock-management
 
-All eight stories are coded on branch `stock-management`. The database migration was applied to the live Supabase project on 2026-12-27 with the user's approval. **No story has been tried in the app yet**, so they stay `Doing`.
+All eight stories are coded on branch `stock-management`. The database migration was applied to the live Supabase project on 2026-12-27 with the user's approval. All stories were then tried in the web app on 2026-12-27; see below.
 
 ## What was built
 | Story | Where |
@@ -21,15 +21,20 @@ All eight stories are coded on branch `stock-management`. The database migration
 - Browsers without their own barcode detector download the decoder from the jsDelivr CDN. No barcode or image is sent.
 
 ## Checked
-- `tsc --noEmit` passes, and the production web export builds with all new pages.
-- The migration applied without errors. Reading it back showed all constraints in place, row-level security on, and no access for visitors who are not signed in.
-- The Android debug build succeeds with the camera package (`assembleDebug`, arm64-v8a only, 2026-12-27). The release build has not been repeated with it.
-- Barcode and quantity parsing tried by hand: 12-digit codes, spaces, decimals with a comma, negative and empty input.
+Tried in the web app against the live project, signed in as the demo user, after the refactor (branch `refactor`):
+- **005:** item saved with a decimal comma; empty name, negative quantity and a barcode already in use refused with a message naming the field or item; low and out-of-stock marks; list readable offline with changes disabled.
+- **006:** add, use, use everything (stays as out of stock), using too much refused, renaming an item.
+- **007 and 012:** items grouped by location; location added and renamed; empty name refused; delete asks first and says items are kept.
+- **008:** 12 and 13-digit spelling find the same item; letters refused; an unknown code opens the new-item form with the code filled in.
+- **009:** only the refused-camera message and the typing fallback.
+- **010 and 011:** item added to a list; checked item moved into stock, added to the item with the same name ignoring capitals; new name creates a new item; zero refused.
+- Phone width (375 px) has no sideways scrolling.
+- `tsc --noEmit`, the web export and the Android debug build pass.
 
 ## Not checked
-- The two database functions have not been called yet.
-- Any screen in a running app, including Tasks and Shopping after the styling move.
-- Camera scanning, which needs a real phone: once in the APK and once on the website.
+- Camera scanning on a real phone, in the APK and on the website.
+- Actually deleting an item or a location.
+- Two members changing or moving the same item at once.
 - Leaving a household as the last member, with stock.
-- Safari on iPhone may not scan: the camera package waits for a video state that WebKit may not reach. iOS is not a target (DEC-005); typing the number works.
+- Safari on iPhone may not scan (iOS is not a target, DEC-005); typing the number works.
 - Sigrid: needs the customer and system name (`.sigrid/profile.md` does not exist).

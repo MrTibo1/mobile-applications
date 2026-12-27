@@ -98,7 +98,7 @@ export function useTasksController(user: User | null) {
       ...changes,
       assignedToName: changes.assignedTo === undefined ? task.assignedToName : findMemberName(changes.assignedTo),
       updatedBy: user.id,
-      updatedByName: user.name,
+      updatedByName: findMemberName(user.id) ?? user.name,
       updatedAt: new Date().toISOString(),
     };
     return applyChange({
