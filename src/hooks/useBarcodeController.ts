@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import { adjustStockQuantity, findStockItemByBarcode, type StockItem } from '../services/stockService';
 import { useHouseholdShell } from '../state/HouseholdShellContext';
 import { normalizeBarcode } from '../utils/barcode';
+import { vibrateOnScan } from '../utils/haptics';
 import { formatQuantity } from '../utils/quantity';
 import { useOnlineAction } from './useOnlineAction';
 
@@ -35,7 +36,9 @@ export function useBarcodeController() {
   };
 
   const handleScan = (rawBarcode: string) => {
-    if (!isScanHandled.current) void findProduct(rawBarcode);
+    if (isScanHandled.current) return;
+    vibrateOnScan();
+    void findProduct(rawBarcode);
   };
 
   const handleScanNext = () => {
