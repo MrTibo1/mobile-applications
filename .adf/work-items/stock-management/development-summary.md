@@ -33,7 +33,7 @@ Tried in the web app against the live project, signed in as the demo user, after
 - `tsc --noEmit`, the web export and the Android debug build pass.
 
 ## Not checked
-- Camera scanning on a real phone, in the APK and on the website.
+- Camera scanning in a phone browser on the website. In the Android app it was tested on a real phone on 2026-12-28 and works.
 
 - Two members changing or moving the same item at once.
 - Leaving a household as the last member, with stock.
