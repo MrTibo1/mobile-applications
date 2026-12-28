@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { addNetworkStateListener, getNetworkStateAsync, type NetworkState } from 'expo-network';
 import { create } from 'zustand';
 
 interface NetworkStatusState {
@@ -7,7 +8,8 @@ interface NetworkStatusState {
 }
 
 const useNetworkStatusStore = create<NetworkStatusState>((set) => ({
-  isOnline: typeof navigator === 'undefined' || navigator.onLine,
+  // Only browsers know this right away. Phones start as online until the network monitor reports.
+  isOnline: typeof navigator === 'undefined' || navigator.onLine !== false,
   setOnline: (isOnline) => set({ isOnline }),
 }));
 
@@ -31,13 +33,17 @@ export function isNetworkFailure(error: unknown): boolean {
   return /failed to fetch|network|offline|connection|timed out/i.test(message);
 }
 
+function applyNetworkState({ isConnected }: NetworkState): void {
+  useNetworkStatusStore.getState().setOnline(isConnected !== false);
+}
+
 function startNetworkMonitor(): void {
-  if (monitorStarted || typeof window === 'undefined') return;
+  if (monitorStarted) return;
   monitorStarted = true;
 
-  window.addEventListener('offline', setNetworkUnavailable);
-  window.addEventListener('online', () => {
-    useNetworkStatusStore.getState().setOnline(true);
+  addNetworkStateListener(applyNetworkState);
+  getNetworkStateAsync().then(applyNetworkState).catch((error: unknown) => {
+    console.error('Unable to read the network state.', error);
   });
 }
 
