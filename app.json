@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "UCLL Mobile Starter",
-    "slug": "ucll-mobile-starter",
+    "name": "Household Manager",
+    "slug": "household-manager",
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "ucllstarter",
