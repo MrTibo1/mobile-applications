@@ -1,5 +1,5 @@
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../state/useAuthStore';
 import { getErrorMessage } from '../../utils/errors';
@@ -34,7 +34,15 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
           <Text size="sm" tone="inverseMuted" numberOfLines={1}>{userName ? `Hi, ${userName}` : 'Household'}</Text>
         </View>
         <Pressable
-          style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+          onPress={() => router.navigate('/profile' as Href)}
+          accessibilityRole="button"
+          accessibilityLabel="Profile"
+        >
+          <Icon name="person-circle-outline" size={28} color={colors.surface} />
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
           onPress={() => { void handleLogout(); }}
           accessibilityRole="button"
           accessibilityLabel="Log out"
@@ -48,8 +56,8 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
 
 const styles = StyleSheet.create({
   header: { paddingBottom: 14, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, backgroundColor: colors.primary },
-  content: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: 20, paddingRight: 10 },
+  content: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 20, paddingRight: 10 },
   title: { flex: 1 },
-  logoutButton: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  iconButton: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
   pressed: { opacity: 0.6 },
 });

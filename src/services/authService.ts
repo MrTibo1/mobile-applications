@@ -10,6 +10,7 @@ function mapUser(authUser: SupabaseUser): User {
     id: authUser.id,
     email,
     name: typeof username === 'string' && username.length > 0 ? username : email.split('@')[0],
+    createdAt: authUser.created_at,
   };
 }
 
@@ -23,13 +24,19 @@ export async function register(email: string, password: string, username: string
   const { error } = await getSupabaseClient().auth.signUp({
     email,
     password,
-    options: { data: { username: username.trim() } },
+    options: { data: { username } },
   });
   if (error) throw error;
 }
 
 export async function logout(): Promise<void> {
   const { error } = await getSupabaseClient().auth.signOut();
+  if (error) throw error;
+}
+
+/** Changes the name kept with the login account; the signed-in user in the app updates by itself. */
+export async function updateAccountName(username: string): Promise<void> {
+  const { error } = await getSupabaseClient().auth.updateUser({ data: { username } });
   if (error) throw error;
 }
 

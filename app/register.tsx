@@ -7,8 +7,8 @@ import { StyledButton } from '../src/components/common/StyledButton';
 import { InputField } from '../src/components/primitives/InputField';
 import { useOnlineAction } from '../src/hooks/useOnlineAction';
 import { register } from '../src/services/authService';
+import { parseUsername } from '../src/utils/username';
 
-const MIN_USERNAME_LENGTH = 5;
 const MIN_PASSWORD_LENGTH = 6;
 
 export default function RegisterScreen() {
@@ -21,13 +21,11 @@ export default function RegisterScreen() {
   const handleRegister = async () => {
     setMessage('');
     await run(async () => {
-      if (username.trim().length < MIN_USERNAME_LENGTH) {
-        throw new Error(`Username must be at least ${MIN_USERNAME_LENGTH} characters.`);
-      }
+      const validUsername = parseUsername(username);
       if (password.length < MIN_PASSWORD_LENGTH) {
         throw new Error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
       }
-      await register(email.trim(), password, username);
+      await register(email.trim(), password, validUsername);
       setMessage('Check your E-mail for a confirmation message');
     }, 'Unable to create account.');
   };
