@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Card } from '../primitives/Card';
 import { EditableListText } from './EditableListText';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface NewListEntryRowProps {
   accessibilityLabel: string;
@@ -48,6 +49,6 @@ export function NewListEntryRow({
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.controlBorder },
+  row: { minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  checkbox: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.textMuted },
 });

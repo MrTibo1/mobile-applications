@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
+import { Icon } from '../primitives/Icon';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 export interface TaskAssigneePickerProps {
   /** Household members the task can be assigned to. */
@@ -53,9 +55,10 @@ export function TaskAssigneePicker({
         accessibilityLabel={`Assignee for ${taskMessage}`}
         accessibilityHint="Choose who this task is assigned to"
         accessibilityState={{ expanded: isOpen }}
-        style={disabled && styles.disabled}
+        style={[styles.trigger, disabled && styles.disabled]}
       >
-        <Text size="sm" tone={assigneeName ? 'primary' : 'subtle'} weight={assigneeName ? 'medium' : 'normal'}>
+        <Icon name="person-outline" size={16} color={assigneeName ? colors.primary : colors.textMuted} />
+        <Text size="sm" tone={assigneeName ? 'primary' : 'muted'} weight={assigneeName ? 'medium' : 'normal'}>
           {assigneeName ? `Assigned to ${assigneeName}` : UNASSIGNED_LABEL}
         </Text>
       </Pressable>
@@ -88,7 +91,8 @@ export function TaskAssigneePicker({
 
 const styles = StyleSheet.create({
   container: { alignSelf: 'stretch', gap: 4 },
+  trigger: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6 },
   disabled: { opacity: 0.7 },
-  options: { borderRadius: 8, backgroundColor: colors.neutralFaint, paddingVertical: 2 },
-  option: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 10 },
+  options: { borderRadius: radius.sm, backgroundColor: colors.primarySoft, paddingVertical: 2 },
+  option: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10 },
 });

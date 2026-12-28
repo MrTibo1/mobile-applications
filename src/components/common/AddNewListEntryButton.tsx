@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface AddNewListEntryButtonProps {
   accessibilityLabel: string;
@@ -31,7 +32,7 @@ export function AddNewListEntryButton({
 }
 
 const styles = StyleSheet.create({
-  button: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10 },
+  button: { minHeight: 52, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.primary, borderRadius: radius.md },
   content: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   disabled: { opacity: 0.6 },
 });

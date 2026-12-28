@@ -43,7 +43,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
       <Slot />
     </SafeAreaProvider>
   );

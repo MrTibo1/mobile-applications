@@ -1,9 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ShoppingListItem } from '../../services/shoppingService';
 import { Card } from '../primitives/Card';
+import { CompletionToggle } from '../common/CompletionToggle';
 import { EditableListText } from '../common/EditableListText';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface ShoppingListItemRowProps {
   item: ShoppingListItem;
@@ -24,16 +26,12 @@ export function ShoppingListItemRow({
   return (
     <Card variant="listItem">
       <View style={styles.row}>
-        <Pressable
-          style={[styles.checkbox, item.isCompleted && styles.checkboxDone, disabled && styles.disabled]}
-          onPress={onToggle}
-          disabled={disabled}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: item.isCompleted }}
+        <CompletionToggle
+          isCompleted={item.isCompleted}
           accessibilityLabel={`Mark ${item.name} ${item.isCompleted ? 'not purchased' : 'purchased'}`}
-        >
-          {item.isCompleted ? <Text weight="bold" tone="inverse">✓</Text> : null}
-        </Pressable>
+          disabled={disabled}
+          onToggle={onToggle}
+        />
         <EditableListText
           value={item.name}
           accessibilityLabel={`Edit shopping item: ${item.name}`}
@@ -59,8 +57,6 @@ export function ShoppingListItemRow({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.controlBorder, alignItems: 'center', justifyContent: 'center' },
-  checkboxDone: { backgroundColor: colors.primary, borderColor: colors.primary },
-  moveButton: { minHeight: 44, flexShrink: 0, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 9, backgroundColor: colors.neutralFaint },
+  moveButton: { minHeight: 44, flexShrink: 0, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
   disabled: { opacity: 0.7 },
 });

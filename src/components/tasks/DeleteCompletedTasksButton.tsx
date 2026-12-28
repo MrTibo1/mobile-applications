@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface DeleteCompletedTasksButtonProps {
   completedTaskCount: number;
@@ -57,6 +58,6 @@ export function DeleteCompletedTasksButton({
 }
 
 const styles = StyleSheet.create({
-  trigger: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
+  trigger: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.dangerSoft },
   disabled: { opacity: 0.6 },
 });

@@ -1,10 +1,11 @@
 import { View, Pressable, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
+import { radius, raised } from '../../theme/shapes';
 
 interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
-  variant?: 'section' | 'listItem' | 'callout';
+  variant?: 'section' | 'listItem' | 'callout' | 'warning';
 }
 
 export function Card({ children, onPress, variant = 'section' }: CardProps) {
@@ -26,8 +27,9 @@ export function Card({ children, onPress, variant = 'section' }: CardProps) {
 
 const styles = StyleSheet.create({
   base: { gap: 10 },
-  section: {},
-  listItem: { paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
-  callout: { padding: 14, borderRadius: 10, backgroundColor: colors.dangerSoft },
+  section: { padding: 18, borderRadius: radius.lg, backgroundColor: colors.surface, ...raised },
+  listItem: { padding: 14, borderRadius: radius.md, backgroundColor: colors.surface, ...raised },
+  callout: { padding: 18, borderRadius: radius.lg, backgroundColor: colors.primarySoft },
+  warning: { padding: 16, borderRadius: radius.md, backgroundColor: colors.dangerSoft },
   pressed: { opacity: 0.72 },
 });

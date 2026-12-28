@@ -45,8 +45,8 @@ export default function TasksScreen() {
 
   return (
     <PageContainer safeArea={false}>
-      <TaskDueSoonSummary tasks={tasks} currentUserId={user.id} />
       <PageHeading title="Tasks" description="Shared to-do list for your household." />
+      <TaskDueSoonSummary tasks={tasks} currentUserId={user.id} />
       <FeedbackMessage message={error} />
       <TaskListHeader
         completedTaskCount={tasks.filter((task) => task.isCompleted).length}

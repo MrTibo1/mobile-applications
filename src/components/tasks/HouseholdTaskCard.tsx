@@ -1,14 +1,14 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { HouseholdMember } from '../../services/householdService';
 import type { HouseholdTask } from '../../services/taskService';
 import { timestampToDateKey } from '../../utils/date';
 import { TaskAssigneePicker } from './TaskAssigneePicker';
 import { TaskDueBadge } from './TaskDueBadge';
+import { CompletionToggle } from '../common/CompletionToggle';
 import { DatePickerField } from '../common/DatePickerField';
 import { EditableListText } from '../common/EditableListText';
 import { Card } from '../primitives/Card';
 import { Text } from '../primitives/Text';
-import { colors } from '../../theme/colors';
 
 interface HouseholdTaskCardProps {
   task: HouseholdTask;
@@ -34,16 +34,12 @@ export function HouseholdTaskCard({
   return (
     <Card variant="listItem">
       <View style={styles.row}>
-        <Pressable
-          style={[styles.checkbox, task.isCompleted && styles.checkboxDone, disabled && styles.disabled]}
-          onPress={onToggle}
-          disabled={disabled}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: task.isCompleted }}
+        <CompletionToggle
+          isCompleted={task.isCompleted}
           accessibilityLabel={`Mark ${task.message} ${task.isCompleted ? 'incomplete' : 'complete'}`}
-        >
-          {task.isCompleted ? <Text weight="bold" tone="inverse">✓</Text> : null}
-        </Pressable>
+          disabled={disabled}
+          onToggle={onToggle}
+        />
         <View style={styles.content}>
           <View style={styles.titleRow}>
             <EditableListText
@@ -70,7 +66,7 @@ export function HouseholdTaskCard({
             disabled={disabled}
             onChange={onAssigneeChange}
           />
-          <Text size="sm" tone="subtle">
+          <Text size="sm" tone="muted">
             Updated by {task.updatedByName} · {new Date(task.updatedAt).toLocaleString()}
           </Text>
         </View>
@@ -80,10 +76,7 @@ export function HouseholdTaskCard({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  checkbox: { width: 26, height: 26, borderRadius: 7, borderWidth: 2, borderColor: colors.controlBorder, alignItems: 'center', justifyContent: 'center' },
-  checkboxDone: { backgroundColor: colors.primary, borderColor: colors.primary },
-  disabled: { opacity: 0.7 },
-  content: { flex: 1, gap: 5 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  content: { flex: 1, minWidth: 0, gap: 6 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

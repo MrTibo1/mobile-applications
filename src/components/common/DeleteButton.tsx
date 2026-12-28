@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
 import { ConfirmDialog } from './ConfirmDialog';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface DeleteButtonProps {
   label: string;
@@ -53,6 +54,6 @@ export function DeleteButton({
 }
 
 const styles = StyleSheet.create({
-  trigger: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: colors.dangerSoft },
+  trigger: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.dangerSoft },
   disabled: { opacity: 0.6 },
 });

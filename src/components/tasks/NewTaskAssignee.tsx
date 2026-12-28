@@ -13,6 +13,6 @@ export function NewTaskAssignee(props: NewTaskAssigneeProps) {
 }
 
 const styles = StyleSheet.create({
-  // Checkbox (26) plus its gap (10).
-  container: { paddingLeft: 36, paddingBottom: 8 },
+  // Card padding (14), checkbox (28) and its gap (12).
+  container: { paddingLeft: 54, paddingBottom: 8 },
 });

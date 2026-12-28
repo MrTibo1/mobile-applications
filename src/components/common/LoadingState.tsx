@@ -8,12 +8,12 @@ interface LoadingStateProps {
 export function LoadingState({ inline = false }: LoadingStateProps) {
   return (
     <View style={[styles.container, inline && styles.inline]}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator size="large" color={inline ? colors.primary : colors.surface} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
   inline: { flex: 1, minHeight: 220, backgroundColor: 'transparent' },
 });

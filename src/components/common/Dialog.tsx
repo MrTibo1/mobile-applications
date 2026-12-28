@@ -3,6 +3,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius, raised } from '../../theme/shapes';
 
 interface DialogProps extends PropsWithChildren {
   visible?: boolean;
@@ -47,7 +48,7 @@ export function Dialog({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: 'center', alignItems: 'center', padding: 16 },
-  dialog: { width: '100%', maxWidth: 400, padding: 22, gap: 16, borderRadius: 14, backgroundColor: colors.surface, elevation: 8, shadowColor: colors.shadow, shadowOpacity: 0.12, shadowRadius: 18, shadowOffset: { width: 0, height: 6 } },
+  dialog: { width: '100%', maxWidth: 400, padding: 22, gap: 16, borderRadius: radius.lg, backgroundColor: colors.surface, ...raised },
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   heading: { flex: 1, gap: 6 },
 });

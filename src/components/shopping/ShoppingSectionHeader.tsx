@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface ShoppingSectionHeaderProps {
   title: string;
@@ -35,6 +36,6 @@ export function ShoppingSectionHeader({
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  addButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: 8, backgroundColor: colors.neutralSoft },
+  addButton: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
   disabled: { opacity: 0.6 },
 });

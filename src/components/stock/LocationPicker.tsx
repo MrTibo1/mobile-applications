@@ -29,7 +29,7 @@ function LocationChip({ label, isSelected, disabled, onPress }: LocationChipProp
       accessibilityRole="radio"
       accessibilityState={{ checked: isSelected, disabled }}
     >
-      <Text size="sm" weight="medium" tone={isSelected ? 'inverse' : 'secondary'}>{label}</Text>
+      <Text size="sm" weight="medium" tone={isSelected ? 'inverse' : 'primary'}>{label}</Text>
     </Pressable>
   );
 }
@@ -87,7 +87,7 @@ export function LocationPicker({
 const styles = StyleSheet.create({
   container: { gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.neutralSoft },
+  chip: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.primarySoft },
   selectedChip: { backgroundColor: colors.primary },
   addButton: { minHeight: 40, alignSelf: 'flex-start', justifyContent: 'center' },
   disabled: { opacity: 0.6 },

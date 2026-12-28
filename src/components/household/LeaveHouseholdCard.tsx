@@ -40,7 +40,7 @@ export function LeaveHouseholdCard() {
         disabled={!isOnline}
       />
       {isWarningVisible ? (
-        <Card>
+        <Card variant="warning">
           <Text weight="bold">You are the last household member</Text>
           <Text tone="muted">
             Leaving will permanently delete this household, its tasks, shopping lists and items, stock, and invitations.
@@ -54,6 +54,7 @@ export function LeaveHouseholdCard() {
           />
           <StyledButton
             label="Leave & delete"
+            variant="danger"
             onPress={() => { void handleLeave(true); }}
             isLoading={isBusy}
             disabled={!isOnline}

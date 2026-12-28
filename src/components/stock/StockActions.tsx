@@ -12,13 +12,21 @@ interface StockActionsProps {
 export function StockActions({ isOnline, onScan, onAddItem, onManageLocations }: StockActionsProps) {
   return (
     <View style={styles.actions}>
-      <StyledButton label="Scan barcode" disabled={!isOnline} onPress={onScan} />
-      <StyledButton label="Add item" variant="secondary" disabled={!isOnline} onPress={onAddItem} />
-      <StyledButton label="Locations" variant="secondary" disabled={!isOnline} onPress={onManageLocations} />
+      <StyledButton label="Scan barcode" icon="barcode-outline" disabled={!isOnline} onPress={onScan} />
+      <View style={styles.row}>
+        <View style={styles.half}>
+          <StyledButton label="Add item" icon="add" variant="secondary" disabled={!isOnline} onPress={onAddItem} />
+        </View>
+        <View style={styles.half}>
+          <StyledButton label="Locations" icon="location-outline" variant="secondary" disabled={!isOnline} onPress={onManageLocations} />
+        </View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  actions: { gap: 10 },
+  row: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
 });

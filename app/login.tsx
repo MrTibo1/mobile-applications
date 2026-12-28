@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
+import { AuthLayout } from '../src/components/common/AuthLayout';
 import { FeedbackMessage } from '../src/components/common/FeedbackMessage';
-import { FormPanel } from '../src/components/common/FormPanel';
 import { LinkPrompt } from '../src/components/common/LinkPrompt';
-import { PageContainer } from '../src/components/common/PageContainer';
 import { PageHeading } from '../src/components/common/PageHeading';
 import { StyledButton } from '../src/components/common/StyledButton';
 import { InputField } from '../src/components/primitives/InputField';
@@ -27,31 +26,29 @@ export default function LoginScreen() {
   };
 
   return (
-    <PageContainer centered>
-      <FormPanel>
-        <PageHeading title="Welcome back" description="Log in to manage your household." centered />
-        <FeedbackMessage message={authError ?? error} />
-        <InputField
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          placeholder="you@example.com"
-          keyboardType="email-address"
-          autoComplete="email"
-          testID="email-input"
-        />
-        <InputField
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          placeholder="Password"
-          secureTextEntry
-          autoComplete="current-password"
-          testID="password-input"
-        />
-        <StyledButton label="Log in" onPress={handleLogin} isLoading={isLoading} testID="login-button" />
-        <LinkPrompt question="New here?" linkLabel="Create an account" href="/register" />
-      </FormPanel>
-    </PageContainer>
+    <AuthLayout>
+      <PageHeading title="Welcome back" description="Log in to manage your household." centered />
+      <FeedbackMessage message={authError ?? error} />
+      <InputField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        placeholder="you@example.com"
+        keyboardType="email-address"
+        autoComplete="email"
+        testID="email-input"
+      />
+      <InputField
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Password"
+        secureTextEntry
+        autoComplete="current-password"
+        testID="password-input"
+      />
+      <StyledButton label="Log in" onPress={handleLogin} isLoading={isLoading} testID="login-button" />
+      <LinkPrompt question="New here?" linkLabel="Create an account" href="/register" />
+    </AuthLayout>
   );
 }

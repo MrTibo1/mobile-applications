@@ -15,7 +15,7 @@ export function NavItem({ label, onPress, active = false }: NavItemProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.base, active && styles.active, pressed && styles.pressed]}
     >
-      <Text size="md" weight={active ? 'bold' : 'medium'} tone={active ? 'primary' : 'neutral'}>{label}</Text>
+      <Text size="md" weight={active ? 'bold' : 'medium'} tone={active ? 'primary' : 'muted'}>{label}</Text>
     </Pressable>
   );
 }

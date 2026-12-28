@@ -1,9 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
 import type { HouseholdTask } from '../../services/taskService';
 import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
+import { IconBadge } from '../common/IconBadge';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface TaskDueSoonSummaryProps {
   tasks: HouseholdTask[];
@@ -34,22 +35,18 @@ export function TaskDueSoonSummary({ tasks, currentUserId }: TaskDueSoonSummaryP
 
   return (
     <View style={styles.container} accessibilityRole="summary">
-      <View style={styles.icon}>
-        <Ionicons name="calendar-outline" size={19} color={colors.primary} />
-      </View>
+      <IconBadge name="calendar-outline" />
       <View style={styles.copy}>
-        <Text weight="bold">Due soon</Text>
-        <Text tone="muted">Today through the next 3 days</Text>
-        <Text size="sm" weight="medium" tone="primary">{assignedToYouCount} assigned to you</Text>
+        <Text weight="bold" tone="inverse">Due soon</Text>
+        <Text size="sm" tone="inverseMuted">Today through the next 3 days</Text>
+        <Text size="sm" weight="medium" tone="inverse">{assignedToYouCount} assigned to you</Text>
       </View>
-      <Text weight="bold" tone="primary" style={styles.count}>{dueSoonCount}</Text>
+      <Text size="xl" weight="bold" tone="inverse">{dueSoonCount}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { minHeight: 64, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  container: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: radius.lg, backgroundColor: colors.primary },
   copy: { flex: 1, gap: 2 },
-  count: { fontSize: 24, lineHeight: 30, minWidth: 32, textAlign: 'right' },
 });

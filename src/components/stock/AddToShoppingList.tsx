@@ -5,6 +5,7 @@ import { MutedText } from '../common/MutedText';
 import { StyledButton } from '../common/StyledButton';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface AddToShoppingListProps {
   /** The lists to choose from, or null while the choice is closed. */
@@ -66,7 +67,7 @@ export function AddToShoppingList({
 
 const styles = StyleSheet.create({
   container: { gap: 10 },
-  choices: { padding: 14, gap: 8, borderRadius: 14, backgroundColor: colors.surface },
+  choices: { padding: 14, gap: 8, borderRadius: radius.lg, backgroundColor: colors.surface },
   choice: { minHeight: 44, justifyContent: 'center' },
   disabled: { opacity: 0.6 },
 });

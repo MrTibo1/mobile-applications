@@ -19,7 +19,7 @@ export function Divider({ orientation = 'horizontal', spacing = 'none' }: Divide
 }
 
 const styles = StyleSheet.create({
-  base: { backgroundColor: colors.divider },
+  base: { backgroundColor: colors.border },
   horizontal: { height: StyleSheet.hairlineWidth, width: '100%' },
   vertical: { width: StyleSheet.hairlineWidth, height: '100%' },
   spacing_none: {},

@@ -5,6 +5,7 @@ import { parseDateKey, toDateKey } from '../../utils/date';
 import { Text } from '../primitives/Text';
 import { Dialog } from './Dialog';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface CalendarDialogProps {
   title: string;
@@ -83,7 +84,7 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
 
       <View style={styles.calendar}>
         <View style={styles.weekRow}>
-          {WEEK_DAYS.map((day) => <Text key={day} size="sm" tone="subtle" style={styles.weekDay}>{day}</Text>)}
+          {WEEK_DAYS.map((day) => <Text key={day} size="sm" tone="muted" style={styles.weekDay}>{day}</Text>)}
         </View>
         {getMonthWeeks(year, month).map((week, index) => (
           <View key={index} style={styles.weekRow}>{week.map(renderDay)}</View>
@@ -114,16 +115,16 @@ export function CalendarDialog({ title, value, onConfirm, onClose }: CalendarDia
 
 const styles = StyleSheet.create({
   monthNavigation: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  monthButton: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceTint },
+  monthButton: { width: 40, height: 40, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
   calendar: { gap: 4 },
   weekRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   weekDay: { flex: 1, textAlign: 'center' },
-  dayCell: { flex: 1, aspectRatio: 1, minHeight: 36, maxHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
+  dayCell: { flex: 1, aspectRatio: 1, minHeight: 36, maxHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   today: { borderWidth: 1, borderColor: colors.primary },
   selectedDay: { backgroundColor: colors.primary, borderColor: colors.primary },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   footerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cancelButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 12 },
-  confirmButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: colors.primary },
+  confirmButton: { minHeight: 42, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.sm, backgroundColor: colors.primary },
   disabledButton: { opacity: 0.45 },
 });

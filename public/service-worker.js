@@ -1,4 +1,4 @@
-const CACHE_NAME = 'household-pwa-v5';
+const CACHE_NAME = 'household-pwa-v6';
 const APP_SHELL = [
   '',
   'manifest.json',

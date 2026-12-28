@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
 import { Dialog } from './Dialog';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -44,5 +45,5 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 10 },
   cancelButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14 },
-  deleteButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 10, backgroundColor: colors.danger },
+  deleteButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.sm, backgroundColor: colors.danger },
 });

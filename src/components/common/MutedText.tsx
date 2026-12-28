@@ -7,5 +7,5 @@ interface MutedTextProps extends PropsWithChildren {
 
 /** Secondary text, such as details and empty-list messages. */
 export function MutedText({ children, size = 'md' }: MutedTextProps) {
-  return <Text size={size} tone="subtle">{children}</Text>;
+  return <Text size={size} tone="muted">{children}</Text>;
 }

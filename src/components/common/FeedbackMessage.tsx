@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface FeedbackMessageProps {
   message: string;
@@ -18,7 +19,7 @@ export function FeedbackMessage({ message, tone = 'error' }: FeedbackMessageProp
 }
 
 const styles = StyleSheet.create({
-  container: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10 },
+  container: { borderRadius: radius.sm, paddingHorizontal: 12, paddingVertical: 10 },
   error: { backgroundColor: colors.dangerSoft },
   success: { backgroundColor: colors.primarySoft },
 });

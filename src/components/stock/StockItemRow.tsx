@@ -8,6 +8,7 @@ import { Text } from '../primitives/Text';
 import { QuantityAdjuster } from './QuantityAdjuster';
 import { StockLevelBadge } from './StockLevelBadge';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface StockItemRowProps {
   item: StockItem;
@@ -52,6 +53,6 @@ export function StockItemRow({ item, disabled = false, onEdit, onAdjust }: Stock
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   details: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: 'center', gap: 4 },
-  quantity: { minHeight: 44, flexShrink: 0, maxWidth: '45%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 9, backgroundColor: colors.neutralFaint },
+  quantity: { minHeight: 44, flexShrink: 0, maxWidth: '45%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
   disabled: { opacity: 0.6 },
 });

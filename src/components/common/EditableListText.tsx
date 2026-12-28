@@ -115,5 +115,5 @@ const styles = StyleSheet.create({
   valueContainer: { flex: 1, minWidth: 0 },
   editor: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8 },
   input: { flex: 1, minWidth: 0, paddingVertical: 6, color: colors.text, fontSize: 16 },
-  completed: { textDecorationLine: 'line-through', color: colors.textCompleted },
+  completed: { textDecorationLine: 'line-through', color: colors.textMuted },
 });

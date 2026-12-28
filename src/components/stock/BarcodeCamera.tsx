@@ -5,6 +5,7 @@ import { FeedbackMessage } from '../common/FeedbackMessage';
 import { MutedText } from '../common/MutedText';
 import { StyledButton } from '../common/StyledButton';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface BarcodeCameraProps {
   /** While paused the camera stays visible, but barcodes are ignored. */
@@ -64,6 +65,6 @@ export function BarcodeCamera({ isPaused, onScanned }: BarcodeCameraProps) {
 
 const styles = StyleSheet.create({
   permission: { gap: 10 },
-  frame: { height: 260, overflow: 'hidden', borderRadius: 14, backgroundColor: colors.text },
+  frame: { height: 300, overflow: 'hidden', borderRadius: radius.lg, backgroundColor: colors.text },
   camera: { flex: 1 },
 });

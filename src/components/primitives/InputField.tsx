@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TextInput, View, StyleSheet, type TextInputProps } from 'react-native';
 import { Text } from './Text';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface InputFieldProps extends Omit<TextInputProps, 'style' | 'value' | 'onChangeText'> {
   label: string;
@@ -30,7 +31,7 @@ export function InputField({ label, value, onChangeText, error, ...inputProps }:
           inputProps.onBlur?.(event);
         }}
         autoCapitalize={inputProps.autoCapitalize ?? 'none'}
-        placeholderTextColor={colors.placeholder}
+        placeholderTextColor={colors.textMuted}
         style={[styles.input, isFocused && styles.inputFocused, error ? styles.inputError : undefined]}
       />
       {error ? <Text size="sm" tone="danger">{error}</Text> : null}
@@ -40,7 +41,7 @@ export function InputField({ label, value, onChangeText, error, ...inputProps }:
 
 const styles = StyleSheet.create({
   container: { gap: 6 },
-  input: { minHeight: 48, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
+  input: { minHeight: 50, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, color: colors.text, fontSize: 16 },
   inputFocused: { borderColor: colors.primary },
   inputError: { borderColor: colors.danger },
 });

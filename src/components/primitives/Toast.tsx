@@ -19,8 +19,8 @@ export function Toast({ message, variant = 'default', visible }: ToastProps) {
 }
 
 const styles = StyleSheet.create({
-  base: { position: 'absolute', bottom: 24, left: 16, right: 16, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 10, elevation: 4, shadowColor: colors.shadow, shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
-  default: { backgroundColor: colors.textSecondary },
+  base: { position: 'absolute', bottom: 24, left: 16, right: 16, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 10, elevation: 4, shadowColor: colors.text, shadowOpacity: 0.14, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+  default: { backgroundColor: colors.text },
   success: { backgroundColor: colors.primary },
   error: { backgroundColor: colors.danger },
 });

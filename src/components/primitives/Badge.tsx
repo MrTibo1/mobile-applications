@@ -10,9 +10,9 @@ interface BadgeProps {
 }
 
 const VARIANT_TONES: Record<BadgeVariant, TextTone> = {
-  default: 'neutral',
+  default: 'muted',
   success: 'primary',
-  warning: 'warning',
+  warning: 'primary',
   error: 'danger',
 };
 
@@ -32,13 +32,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   default: {
-    backgroundColor: colors.neutralSoft,
+    backgroundColor: colors.primarySoft,
   },
   success: {
     backgroundColor: colors.primarySoft,
   },
   warning: {
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.primarySoft,
   },
   error: {
     backgroundColor: colors.dangerSoft,

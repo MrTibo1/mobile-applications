@@ -6,5 +6,5 @@ export function ListGroup({ children }: PropsWithChildren) {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: 0 },
+  group: { gap: 10 },
 });

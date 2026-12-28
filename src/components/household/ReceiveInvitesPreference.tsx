@@ -47,8 +47,8 @@ export function ReceiveInvitesPreference() {
           onValueChange={handleChange}
           disabled={isLoading || isBusy || !isOnline}
           accessibilityLabel="Receive household invitations"
-          trackColor={{ false: colors.switchOff, true: colors.switchOn }}
-          thumbColor={enabled ? colors.primary : colors.switchThumbOff}
+          trackColor={{ false: colors.border, true: colors.primarySoft }}
+          thumbColor={enabled ? colors.primary : colors.surface}
         />
       </View>
       {error ? <Text size="sm" tone="danger">{error}</Text> : null}

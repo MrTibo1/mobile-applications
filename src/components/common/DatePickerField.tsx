@@ -5,6 +5,7 @@ import { parseDateKey } from '../../utils/date';
 import { Text } from '../primitives/Text';
 import { CalendarDialog } from './CalendarDialog';
 import { colors } from '../../theme/colors';
+import { radius } from '../../theme/shapes';
 
 interface DatePickerFieldProps {
   label: string;
@@ -49,10 +50,10 @@ export function DatePickerField({
         accessibilityRole="button"
         accessibilityLabel={formattedValue ? `${label}: ${formattedValue}` : `Set ${label.toLowerCase()}`}
       >
-        <Text size={compact ? 'sm' : 'md'} tone={formattedValue ? valueTone : 'subtle'}>
+        <Text size={compact ? 'sm' : 'md'} tone={formattedValue ? valueTone : 'muted'}>
           {formattedValue || (compact ? 'Due date' : 'Select a date')}
         </Text>
-        <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+        <Ionicons name="calendar-outline" size={compact ? 16 : 20} color={colors.primary} />
       </Pressable>
       {isOpen ? (
         <CalendarDialog title={label} value={value} onConfirm={confirmDate} onClose={closePicker} />
@@ -64,7 +65,7 @@ export function DatePickerField({
 const styles = StyleSheet.create({
   field: { gap: 6 },
   compactField: { alignSelf: 'flex-start' },
-  dateButton: { minHeight: 48, borderWidth: 1, borderColor: colors.inputBorder, borderRadius: 9, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  compactDateButton: { minHeight: 40, alignSelf: 'flex-start', borderWidth: 0, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 6, backgroundColor: colors.surfaceTint, gap: 6 },
+  dateButton: { minHeight: 50, borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: colors.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  compactDateButton: { minHeight: 36, alignSelf: 'flex-start', borderWidth: 0, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: colors.primarySoft, gap: 6 },
   disabled: { opacity: 0.6 },
 });

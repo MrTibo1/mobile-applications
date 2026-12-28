@@ -1,7 +1,9 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { AppShell } from '../../src/components/common/AppShell';
+import { BottomNavigation } from '../../src/components/common/BottomNavigation';
 import { HouseholdHeader } from '../../src/components/household/HouseholdHeader';
 import { LoadingState } from '../../src/components/common/LoadingState';
+import { PageStack } from '../../src/components/common/PageStack';
 import { HouseholdShellProvider, useHouseholdShell } from '../../src/state/HouseholdShellContext';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { OfflineNotice } from '../../src/components/common/OfflineNotice';
@@ -36,8 +38,9 @@ function AuthenticatedShell() {
           <OfflineNotice isOnline={isOnline} />
         </>
       )}
+      footer={household ? <BottomNavigation /> : null}
     >
-      <Stack screenOptions={{ headerShown: false }} />
+      <PageStack />
     </AppShell>
   );
 }

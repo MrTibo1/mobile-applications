@@ -38,8 +38,8 @@ export function Text({
 const styles = StyleSheet.create({
   sm: { fontSize: 13, lineHeight: 18 },
   md: { fontSize: 15, lineHeight: 22 },
-  lg: { fontSize: 17, lineHeight: 24 },
-  xl: { fontSize: 24, lineHeight: 32 },
+  lg: { fontSize: 18, lineHeight: 25 },
+  xl: { fontSize: 26, lineHeight: 34 },
   normal: { fontWeight: '400' },
   medium: { fontWeight: '500' },
   bold: { fontWeight: '700' },

@@ -23,7 +23,7 @@ export function InviteMemberCard() {
   };
 
   return (
-    <Card variant="callout">
+    <Card>
       <Text size="lg" weight="bold">Invite someone to your household</Text>
       <Text size="sm" tone="muted">Send a household invitation to their email address.</Text>
       <InputField
@@ -40,6 +40,7 @@ export function InviteMemberCard() {
       <FeedbackMessage message={notice} tone="success" />
       <StyledButton
         label="Send invitation"
+        icon="mail-outline"
         onPress={() => { void handleInvite(); }}
         isLoading={isBusy}
         disabled={!isOnline}
