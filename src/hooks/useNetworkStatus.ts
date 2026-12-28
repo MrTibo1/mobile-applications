@@ -30,11 +30,12 @@ export function isNetworkFailure(error: unknown): boolean {
       ? String(error.message)
       : '';
   if (error instanceof TypeError && /failed to fetch|network|load failed/i.test(message)) return true;
-  return /failed to fetch|network|offline|connection|timed out/i.test(message);
+  return /failed to fetch|network|offline|connection|timed out|resolve host/i.test(message);
 }
 
-function applyNetworkState({ isConnected }: NetworkState): void {
-  useNetworkStatusStore.getState().setOnline(isConnected !== false);
+/** Uses reachability, because a phone with a VPN still counts as connected in airplane mode. */
+function applyNetworkState({ isInternetReachable }: NetworkState): void {
+  useNetworkStatusStore.getState().setOnline(isInternetReachable !== false);
 }
 
 function startNetworkMonitor(): void {
