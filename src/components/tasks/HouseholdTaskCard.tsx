@@ -7,8 +7,8 @@ import { TaskDueBadge } from './TaskDueBadge';
 import { CompletionToggle } from '../common/CompletionToggle';
 import { DatePickerField } from '../common/DatePickerField';
 import { EditableListText } from '../common/EditableListText';
+import { LastUpdated } from '../common/LastUpdated';
 import { Card } from '../primitives/Card';
-import { Text } from '../primitives/Text';
 
 interface HouseholdTaskCardProps {
   task: HouseholdTask;
@@ -34,12 +34,14 @@ export function HouseholdTaskCard({
   return (
     <Card variant="listItem">
       <View style={styles.row}>
-        <CompletionToggle
-          isCompleted={task.isCompleted}
-          accessibilityLabel={`Mark ${task.message} ${task.isCompleted ? 'incomplete' : 'complete'}`}
-          disabled={disabled}
-          onToggle={onToggle}
-        />
+        <View style={styles.toggle}>
+          <CompletionToggle
+            isCompleted={task.isCompleted}
+            accessibilityLabel={`Mark ${task.message} ${task.isCompleted ? 'incomplete' : 'complete'}`}
+            disabled={disabled}
+            onToggle={onToggle}
+          />
+        </View>
         <View style={styles.content}>
           <View style={styles.titleRow}>
             <EditableListText
@@ -66,9 +68,7 @@ export function HouseholdTaskCard({
             disabled={disabled}
             onChange={onAssigneeChange}
           />
-          <Text size="sm" tone="muted">
-            Updated by {task.updatedByName} · {new Date(task.updatedAt).toLocaleString()}
-          </Text>
+          <LastUpdated userName={task.updatedByName} updatedAt={task.updatedAt} />
         </View>
       </View>
     </Card>
@@ -77,6 +77,7 @@ export function HouseholdTaskCard({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  toggle: { marginTop: 4 },
   content: { flex: 1, minWidth: 0, gap: 6 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

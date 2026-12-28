@@ -2,6 +2,7 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { AddNewListEntryButton } from '../../../src/components/common/AddNewListEntryButton';
 import { BackButton } from '../../../src/components/common/BackButton';
 import { FeedbackMessage } from '../../../src/components/common/FeedbackMessage';
+import { LastUpdated } from '../../../src/components/common/LastUpdated';
 import { ListGroup } from '../../../src/components/common/ListGroup';
 import { MutedText } from '../../../src/components/common/MutedText';
 import { NewListEntryRow } from '../../../src/components/common/NewListEntryRow';
@@ -49,9 +50,7 @@ export default function ShoppingListDetailScreen() {
     <PageContainer safeArea={false}>
       <BackButton label="All shopping lists" onPress={() => router.replace(SHOPPING_PAGE)} />
       <PageHeading title={list.title} />
-      <MutedText size="sm">
-        Updated by {list.updatedByName} · {new Date(list.updatedAt).toLocaleString()}
-      </MutedText>
+      <LastUpdated userName={list.updatedByName} updatedAt={list.updatedAt} />
       <FeedbackMessage message={error} />
       {move.pendingMove ? null : <FeedbackMessage message={move.error} />}
       <Text size="lg" weight="bold">Items ({list.items.length})</Text>

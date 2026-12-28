@@ -1,6 +1,8 @@
-import * as Haptics from 'expo-haptics';
+import { Vibration } from 'react-native';
+
+const SCAN_VIBRATION_MS = 120;
 
 /** A short vibration confirming that a barcode was read. Devices that cannot vibrate do nothing. */
 export function vibrateOnScan(): void {
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  Vibration.vibrate(SCAN_VIBRATION_MS);
 }

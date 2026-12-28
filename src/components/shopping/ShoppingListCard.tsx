@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import type { ShoppingListSummary } from '../../services/shoppingService';
 import { IconBadge } from '../common/IconBadge';
+import { LastUpdated } from '../common/LastUpdated';
 import { Card } from '../primitives/Card';
 import { Icon } from '../primitives/Icon';
 import { Text } from '../primitives/Text';
@@ -28,9 +29,7 @@ export function ShoppingListCard({ list, onPress }: ShoppingListCardProps) {
             <Text size="sm" weight="medium" tone="primary">{list.itemCount} {list.itemCount === 1 ? 'item' : 'items'}</Text>
           </View>
           <Text tone="muted" numberOfLines={2}>{describeItems(list)}</Text>
-          <Text size="sm" tone="muted">
-            Updated by {list.updatedByName} · {new Date(list.updatedAt).toLocaleString()}
-          </Text>
+          <LastUpdated userName={list.updatedByName} updatedAt={list.updatedAt} />
         </View>
         <Icon name="chevron-forward" size={18} color={colors.textMuted} />
       </View>

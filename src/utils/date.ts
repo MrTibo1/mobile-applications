@@ -34,3 +34,12 @@ export function daysFromToday(timestamp: string): number | null {
   const toUtcDay = (value: Date) => Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
   return Math.round((toUtcDay(date) - toUtcDay(new Date())) / DAY_IN_MS);
 }
+
+/** Describes a past day in a few words: "today", "yesterday", "3 days ago", or "on" its date after a week. */
+export function describePastDay(timestamp: string): string {
+  const daysAgo = -(daysFromToday(timestamp) ?? 0);
+  if (daysAgo <= 0) return 'today';
+  if (daysAgo === 1) return 'yesterday';
+  if (daysAgo <= 7) return `${daysAgo} days ago`;
+  return `on ${new Date(timestamp).toLocaleDateString()}`;
+}

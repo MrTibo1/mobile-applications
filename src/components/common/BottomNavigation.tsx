@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
   bar: { paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
   tabs: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', flexDirection: 'row', paddingHorizontal: 8 },
   tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  icon: { width: 60, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  // Needs a background from the start: Android ignores the corners of one that is added later.
+  icon: { width: 60, height: 32, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.surface },
   activeIcon: { backgroundColor: colors.primarySoft },
 });
