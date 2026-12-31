@@ -6,8 +6,9 @@ Source code: https://github.com/MrTibo1/mobile-applications
 ### Login
 Use this demo account, or create your own on the register screen.
 
-|demo@example.net|demodemo|
-|----------------|--------|
+|demo@example.net |demodemo|
+|-----------------|--------|
+|demo2@example.net|demodemo|
 
 ### Features
 - **Tasks:** due dates, assigning to a member, repeating daily, weekly or monthly, filters, and a count of overdue tasks.
