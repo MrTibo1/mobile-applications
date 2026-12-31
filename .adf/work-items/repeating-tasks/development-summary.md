@@ -8,6 +8,8 @@
 ## Tasks page
 - `src/utils/taskFilters.ts` is the only definition of overdue, due soon and the filters.
 - `ChoiceChips` is shared by the filters and the repeat choice.
+- "Add new" creates a task called "New task" right away and opens its card with the name selected. This replaces the separate new-task form of Story_002.
+- Changes to the same task are saved one after the other (`useOptimisticChanges`), so a tap right after typing a name is not lost.
 
 ## Checks
 - Typecheck passes.

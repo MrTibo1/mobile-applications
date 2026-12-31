@@ -21,6 +21,8 @@ interface HouseholdTaskCardProps {
   task: HouseholdTask;
   /** Household members offered by the assignee picker (Story_001). */
   members: HouseholdMember[];
+  /** A task that was just added: opens the card with its name selected, ready to type over. */
+  isNew?: boolean;
   disabled?: boolean;
   onToggle: () => void;
   onEdit: (message: string) => Promise<boolean>;
@@ -35,6 +37,7 @@ interface HouseholdTaskCardProps {
 export function HouseholdTaskCard({
   task,
   members,
+  isNew = false,
   disabled = false,
   onToggle,
   onEdit,
@@ -43,8 +46,12 @@ export function HouseholdTaskCard({
   onRepeatChange,
   onDelete,
 }: HouseholdTaskCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const toggleExpanded = () => setIsExpanded((current) => !current);
+  const [isExpanded, setIsExpanded] = useState(isNew);
+  const [isNaming, setIsNaming] = useState(isNew);
+  const toggleExpanded = () => {
+    setIsNaming(false);
+    setIsExpanded((current) => !current);
+  };
 
   return (
     <Card variant="listItem">
@@ -59,6 +66,7 @@ export function HouseholdTaskCard({
           <EditableListText
             value={task.message}
             accessibilityLabel={`Edit task: ${task.message}`}
+            startsSelected={isNaming}
             onCommit={onEdit}
             disabled={disabled}
             completed={task.isCompleted}

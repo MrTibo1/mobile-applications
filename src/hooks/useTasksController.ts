@@ -17,7 +17,6 @@ import { getErrorMessage } from '../utils/errors';
 import type { RepeatInterval } from '../utils/repeat';
 import { filterTasks, type TaskFilter } from '../utils/taskFilters';
 import { useHouseholdData } from './useHouseholdData';
-import { useNewEntryDraft } from './useNewEntryDraft';
 import { reportNetworkFailure } from './useNetworkStatus';
 import { useOnlineAction } from './useOnlineAction';
 import { useOptimisticChanges } from './useOptimisticChanges';
@@ -25,15 +24,6 @@ import { useOptimisticChanges } from './useOptimisticChanges';
 interface SavedTasks {
   tasks: HouseholdTask[];
 }
-
-/** The parts of a new task besides its text. */
-interface TaskDraftDetails {
-  dueDate: string;
-  assigneeId: string | null;
-  repeatInterval: RepeatInterval | null;
-}
-
-const EMPTY_DRAFT: TaskDraftDetails = { dueDate: '', assigneeId: null, repeatInterval: null };
 
 const MESSAGES = {
   notSaved: 'No saved tasks are available. Connect to the internet to load tasks.',
@@ -70,10 +60,10 @@ export function useTasksController(user: User | null) {
     messages: MESSAGES,
     action,
   });
-  const { pendingIds, applyChange } = useOptimisticChanges(action);
+  const { applyChange } = useOptimisticChanges(action);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
   const [filter, setFilter] = useState<TaskFilter>('open');
-  const [draftDetails, setDraftDetails] = useState(EMPTY_DRAFT);
+  const [newTaskId, setNewTaskId] = useState<number | null>(null);
   const [isDeletingCompleted, setIsDeletingCompleted] = useState(false);
 
   /** Loads the members offered as assignees. Assigning is online only, so they are not cached (DEC-006). */
@@ -163,15 +153,18 @@ export function useTasksController(user: User | null) {
     }
   };
 
-  const saveNewTask = async (message: string): Promise<boolean> => {
-    if (!household || !user) return false;
-    return run(async () => {
-      await createTask(household.id, user.id, {
-        message,
-        dueDate: draftDetails.dueDate,
-        assignedTo: draftDetails.assigneeId,
-        repeatInterval: draftDetails.repeatInterval,
-      });
+  const changeFilter = (chosenFilter: TaskFilter) => {
+    setNewTaskId(null);
+    setFilter(chosenFilter);
+  };
+
+  /** Adds a task right away; its card opens so the member can name it and fill in the rest. */
+  const handleAddTask = async () => {
+    if (!household || !user) return;
+    await run(async () => {
+      setNewTaskId(await createTask(household.id, user.id, filter === 'mine' ? user.id : null));
+      // A new task is never overdue or done, so those filters would hide it.
+      if (filter === 'overdue' || filter === 'done') setFilter('open');
       await refresh(reload);
     }, 'Unable to add task.');
   };
@@ -187,51 +180,24 @@ export function useTasksController(user: User | null) {
     setIsDeletingCompleted(false);
   };
 
-  /** While looking at their own tasks, a member probably adds one for themselves. */
-  const resetDraftDetails = () => setDraftDetails({
-    ...EMPTY_DRAFT,
-    assigneeId: filter === 'mine' && user ? user.id : null,
-  });
-  const newEntry = useNewEntryDraft({ save: saveNewTask, onReset: resetDraftDetails });
-
-  const changeDraft = (changes: Partial<TaskDraftDetails>) =>
-    setDraftDetails((current) => ({ ...current, ...changes }));
-
-  /** A new task is never overdue or done, so those filters would hide it right after saving. */
-  const handleAddNew = async () => {
-    if (filter === 'overdue' || filter === 'done') setFilter('open');
-    await newEntry.addNew();
-  };
-
   const allTasks = data?.tasks ?? [];
 
   return {
     household,
     tasks: allTasks,
     filter,
-    setFilter,
+    changeFilter,
     visibleTasks: filterTasks(allTasks, filter, user?.id ?? ''),
     members,
-    /** The task being typed at the end of the list. */
-    draft: {
-      ...newEntry,
-      ...draftDetails,
-      assigneeName: findMemberName(draftDetails.assigneeId),
-      setDueDate: (dueDate: string) => changeDraft(dueDate ? { dueDate } : { dueDate, repeatInterval: null }),
-      setAssignee: (assigneeId: string | null) => changeDraft({ assigneeId }),
-      setRepeatInterval: (repeatInterval: RepeatInterval | null) => changeDraft({
-        repeatInterval,
-        dueDate: repeatInterval && !draftDetails.dueDate ? toDateKey(new Date()) : draftDetails.dueDate,
-      }),
-    },
+    /** The task that was just added, so its card can open by itself. */
+    newTaskId,
     isOnline,
     isLoading,
     isBusy,
     isDeletingCompleted,
-    pendingTaskIds: pendingIds,
     error,
     handleEditTask: (task: HouseholdTask, message: string) => changeTask(task, { message: message.trim() }),
-    handleAddNew,
+    handleAddTask,
     handleToggleTask,
     handleRepeatChange,
     handleDeleteTask,

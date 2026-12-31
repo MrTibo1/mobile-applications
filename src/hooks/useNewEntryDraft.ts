@@ -3,19 +3,16 @@ import { useRef, useState } from 'react';
 interface NewEntryDraftOptions {
   /** Saves the typed text and returns whether that worked; the text is kept when it did not. */
   save: (text: string) => Promise<boolean>;
-  /** Clears anything else that belongs to the draft, such as a due date. */
-  onReset?: () => void;
 }
 
 /** The "new entry" row at the end of a list. `rowKey` changes whenever a fresh, empty row is needed. */
-export function useNewEntryDraft({ save, onReset }: NewEntryDraftOptions) {
+export function useNewEntryDraft({ save }: NewEntryDraftOptions) {
   const [isActive, setIsActive] = useState(false);
   const [rowKey, setRowKey] = useState(0);
   const text = useRef('');
 
   const reset = (isRowOpen: boolean) => {
     text.current = '';
-    onReset?.();
     setIsActive(isRowOpen);
     if (isRowOpen) setRowKey((current) => current + 1);
   };

@@ -23,15 +23,8 @@ export interface HouseholdTask {
 /** The parts of a task a member can change. Completing goes through `setTaskCompleted`. */
 export type TaskChanges = Partial<Pick<HouseholdTask, 'message' | 'deadline' | 'assignedTo' | 'repeatInterval'>>;
 
-export interface NewTask {
-  message: string;
-  /** Due date as YYYY-MM-DD, or an empty string for none. */
-  dueDate: string;
-  /** Null creates an unassigned task (Story_002, BR-ASSIGN-006). */
-  assignedTo: string | null;
-  /** A repeating task needs a due date. */
-  repeatInterval: RepeatInterval | null;
-}
+/** What a task is called until the member types its name. */
+const NEW_TASK_NAME = 'New task';
 
 /** Postgres error code for a violated foreign key (here: assignee is not a household member). */
 const FOREIGN_KEY_VIOLATION = '23503';
@@ -89,16 +82,15 @@ export function dueDateToTimestamp(dueDate: string): string | null {
   return date.toISOString();
 }
 
-export async function createTask(householdId: number, userId: string, task: NewTask): Promise<void> {
-  const { error } = await getSupabaseClient().from('tasks').insert({
-    household_id: householdId,
-    message: cleanTaskMessage(task.message),
-    deadline: dueDateToTimestamp(task.dueDate),
-    updated_by: userId,
-    assigned_to: task.assignedTo,
-    repeat_interval: task.repeatInterval,
-  });
+/** Adds a task that still has to be named and returns its id. */
+export async function createTask(householdId: number, userId: string, assignedTo: string | null): Promise<number> {
+  const { data, error } = await getSupabaseClient()
+    .from('tasks')
+    .insert({ household_id: householdId, message: NEW_TASK_NAME, updated_by: userId, assigned_to: assignedTo })
+    .select('id')
+    .single();
   if (error) throw explainAssigneeError(error);
+  return data.id;
 }
 
 /**

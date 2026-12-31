@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { Text } from '../primitives/Text';
 import { colors } from '../../theme/colors';
@@ -11,11 +11,12 @@ interface EditableListTextProps {
   autoCapitalize?: TextInputProps['autoCapitalize'];
   autoFocus?: boolean;
   commitOnBlur?: boolean;
+  /** Starts editing with the whole text selected, so typing replaces it. */
+  startsSelected?: boolean;
   disabled?: boolean;
   completed?: boolean;
   onDraftChange?: (value: string) => void;
   onCommit: (value: string) => Promise<boolean>;
-  trailingAccessory?: (focusInput: () => void) => ReactNode;
 }
 
 export function EditableListText({
@@ -26,24 +27,23 @@ export function EditableListText({
   autoCapitalize = 'none',
   autoFocus = false,
   commitOnBlur = true,
+  startsSelected = false,
   disabled = false,
   completed = false,
   onDraftChange,
   onCommit,
-  trailingAccessory,
 }: EditableListTextProps) {
-  const [isEditing, setIsEditing] = useState(autoFocus);
+  const [isEditing, setIsEditing] = useState(autoFocus || startsSelected);
   const [draft, setDraft] = useState(value);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const isCommitting = useRef(false);
-  const focusInput = () => inputRef.current?.focus();
 
   useEffect(() => {
     if (!isEditing && !autoFocus) setDraft(value);
   }, [autoFocus, isEditing, value]);
 
   useEffect(() => {
-    if (isEditing) focusInput();
+    if (isEditing) inputRef.current?.focus();
   }, [isEditing]);
 
   const commit = async () => {
@@ -68,6 +68,13 @@ export function EditableListText({
     }
   };
 
+  // Closing the card removes the input without a blur event, which would lose what was typed.
+  const commitUnsavedText = useRef(() => {});
+  commitUnsavedText.current = () => {
+    if (isEditing && commitOnBlur) void commit();
+  };
+  useEffect(() => () => commitUnsavedText.current(), []);
+
   if (!isEditing) {
     return (
       <Pressable
@@ -91,6 +98,7 @@ export function EditableListText({
         ref={inputRef}
         style={[styles.input, completed && styles.completed]}
         value={draft}
+        selectTextOnFocus={startsSelected && draft === value}
         onChangeText={(text) => {
           setDraft(text);
           onDraftChange?.(text);
@@ -106,7 +114,6 @@ export function EditableListText({
         editable={!disabled}
         accessibilityLabel={accessibilityLabel}
       />
-      {trailingAccessory?.(focusInput)}
     </View>
   );
 }

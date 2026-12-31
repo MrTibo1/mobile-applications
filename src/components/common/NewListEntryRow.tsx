@@ -1,5 +1,4 @@
 import { StyleSheet, View, type TextInputProps } from 'react-native';
-import type { ReactNode } from 'react';
 import { Card } from '../primitives/Card';
 import { EditableListText } from './EditableListText';
 import { colors } from '../../theme/colors';
@@ -13,7 +12,6 @@ interface NewListEntryRowProps {
   disabled?: boolean;
   onDraftChange: (value: string) => void;
   onCommit: (value: string) => Promise<boolean>;
-  trailingAccessory?: (focusInput: () => void) => ReactNode;
 }
 
 export function NewListEntryRow({
@@ -24,7 +22,6 @@ export function NewListEntryRow({
   disabled = false,
   onDraftChange,
   onCommit,
-  trailingAccessory,
 }: NewListEntryRowProps) {
   return (
     <Card variant="listItem">
@@ -41,7 +38,6 @@ export function NewListEntryRow({
           disabled={disabled}
           onDraftChange={onDraftChange}
           onCommit={onCommit}
-          trailingAccessory={trailingAccessory}
         />
       </View>
     </Card>
