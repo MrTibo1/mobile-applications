@@ -79,7 +79,6 @@ The first version of the picker used the shared floating `Menu`. In the running 
   4. Go offline: picker is disabled, the assignee name still shows (AC 7).
   5. Assign to a member, remove that member from the household in another session, then try to assign them: friendly message, task unchanged (AC 5).
   6. Check the picker menu is fully visible and not hidden behind the next task card (layout not checked in a running app).
-- Sigrid check not run: there is no `.sigrid/profile.md` in the project and the Sigrid tool is not available in this session.
 
 ### Technical assumptions
 - Postgres 17 on the project supports `ON DELETE SET NULL (column)` (needs 15 or later).

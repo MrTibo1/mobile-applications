@@ -40,6 +40,7 @@ Has to have
   - [x] Barcode scanning
 - [x] Shopping lists
   - [x] Link to stock items
+- [x] Settings and profile
 - [ ] Payment management
 
 Nice to have

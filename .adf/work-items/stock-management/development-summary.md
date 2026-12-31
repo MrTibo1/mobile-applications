@@ -38,4 +38,3 @@ Tried in the web app against the live project, signed in as the demo user, after
 - Two members changing or moving the same item at once.
 - Leaving a household as the last member, with stock.
 - Safari on iPhone may not scan (iOS is not a target, DEC-005); typing the number works.
-- Sigrid: needs the customer and system name (`.sigrid/profile.md` does not exist).
