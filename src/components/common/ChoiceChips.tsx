@@ -42,8 +42,8 @@ export function ChoiceChips<Value extends string | null>({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
+  chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
   selected: { backgroundColor: colors.primary },
   disabled: { opacity: 0.6 },
 });

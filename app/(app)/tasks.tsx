@@ -32,6 +32,7 @@ export default function TasksScreen() {
     isDeletingCompleted,
     pendingTaskIds,
     error,
+    handleAddNew,
     handleEditTask,
     handleToggleTask,
     handleAssigneeChange,
@@ -65,9 +66,8 @@ export default function TasksScreen() {
         />
       ) : null}
       <ListGroup>
-        {visibleTasks.length === 0 ? (
-          <MutedText>No tasks here.</MutedText>
-        ) : visibleTasks.map((task) => (
+        {visibleTasks.length === 0 && !draft.isActive ? <MutedText>No tasks here.</MutedText> : null}
+        {visibleTasks.map((task) => (
           <HouseholdTaskCard
             key={task.id}
             task={task}
@@ -114,7 +114,7 @@ export default function TasksScreen() {
         <AddNewListEntryButton
           accessibilityLabel="Add new task"
           disabled={!isOnline || isBusy}
-          onPress={() => { void draft.addNew(); }}
+          onPress={() => { void handleAddNew(); }}
         />
       </ListGroup>
     </PageContainer>

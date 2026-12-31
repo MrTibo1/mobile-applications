@@ -197,6 +197,12 @@ export function useTasksController(user: User | null) {
   const changeDraft = (changes: Partial<TaskDraftDetails>) =>
     setDraftDetails((current) => ({ ...current, ...changes }));
 
+  /** A new task is never overdue or done, so those filters would hide it right after saving. */
+  const handleAddNew = async () => {
+    if (filter === 'overdue' || filter === 'done') setFilter('open');
+    await newEntry.addNew();
+  };
+
   const allTasks = data?.tasks ?? [];
 
   return {
@@ -225,6 +231,7 @@ export function useTasksController(user: User | null) {
     pendingTaskIds: pendingIds,
     error,
     handleEditTask: (task: HouseholdTask, message: string) => changeTask(task, { message: message.trim() }),
+    handleAddNew,
     handleToggleTask,
     handleRepeatChange,
     handleDeleteTask,
