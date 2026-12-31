@@ -42,9 +42,13 @@ export function EditableListText({
     if (!isEditing && !autoFocus) setDraft(value);
   }, [autoFocus, isEditing, value]);
 
-  useEffect(() => {
-    if (isEditing) inputRef.current?.focus();
-  }, [isEditing]);
+  // Android ignores a request for the keyboard while the input has no size yet, so wait for its layout.
+  const isFocusPending = useRef(isEditing);
+  const focusAfterFirstLayout = () => {
+    if (!isFocusPending.current) return;
+    isFocusPending.current = false;
+    inputRef.current?.focus();
+  };
 
   const commit = async () => {
     if (isCommitting.current) return;
@@ -81,6 +85,7 @@ export function EditableListText({
         style={styles.valueContainer}
         onPress={() => {
           setDraft(value);
+          isFocusPending.current = true;
           setIsEditing(true);
         }}
         disabled={disabled}
@@ -96,6 +101,7 @@ export function EditableListText({
     <View style={styles.editor}>
       <TextInput
         ref={inputRef}
+        onLayout={focusAfterFirstLayout}
         style={[styles.input, completed && styles.completed]}
         value={draft}
         selectTextOnFocus={startsSelected && draft === value}
