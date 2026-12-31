@@ -20,6 +20,7 @@ import { useHouseholdData } from './useHouseholdData';
 import { reportNetworkFailure } from './useNetworkStatus';
 import { useOnlineAction } from './useOnlineAction';
 import { useOptimisticChanges } from './useOptimisticChanges';
+import { refreshTaskNotifications } from './useTaskNotifications';
 
 interface SavedTasks {
   tasks: HouseholdTask[];
@@ -104,7 +105,7 @@ export function useTasksController(user: User | null) {
       updatedByName: findMemberName(user.id) ?? user.name,
       updatedAt: new Date().toISOString(),
     };
-    return applyChange({
+    const isSaved = await applyChange({
       id: task.id,
       show: () => replaceTask(changedTask),
       undo: () => replaceTask(task),
@@ -112,6 +113,8 @@ export function useTasksController(user: User | null) {
       reload,
       failureMessage: 'Unable to update task.',
     });
+    if (isSaved) refreshTaskNotifications();
+    return isSaved;
   };
 
   const changeTask = async (task: HouseholdTask, changes: TaskChanges): Promise<boolean> => {
@@ -133,7 +136,7 @@ export function useTasksController(user: User | null) {
 
   const handleDeleteTask = async (task: HouseholdTask) => {
     if (!household) return;
-    await applyChange({
+    const isDeleted = await applyChange({
       id: task.id,
       show: () => updateTasks((tasks) => tasks.filter((other) => other.id !== task.id)),
       undo: () => updateTasks((tasks) => [...tasks, task]),
@@ -141,6 +144,7 @@ export function useTasksController(user: User | null) {
       reload,
       failureMessage: 'Unable to delete task.',
     });
+    if (isDeleted) refreshTaskNotifications();
   };
 
   /** Clearing the due date also stops a task from repeating. */
@@ -166,6 +170,7 @@ export function useTasksController(user: User | null) {
       // A new task is never overdue or done, so those filters would hide it.
       if (filter === 'overdue' || filter === 'done') setFilter('open');
       await refresh(reload);
+      refreshTaskNotifications();
     }, 'Unable to add task.');
   };
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { getOfflineSnapshot, saveOfflineSnapshot } from '../services/offlineCache';
 import { useHouseholdShell } from '../state/HouseholdShellContext';
+import { useRefreshStore } from '../state/useRefreshStore';
 import { getErrorMessage } from '../utils/errors';
 import { reportNetworkFailure } from './useNetworkStatus';
 import type { OnlineAction } from './useOnlineAction';
@@ -35,7 +36,7 @@ async function loadSaved<Data>(cacheKey: string, messageIfFound: string, message
 }
 
 /**
- * Loads household data each time the page is opened and keeps a copy for offline use. Falls back to
+ * Loads household data each time the page is opened or asked to refresh, and keeps a copy for offline use. Falls back to
  * that copy when offline or when loading fails, and opens the setup page when there is no household.
  * `messages` is read when loading, so it should be a constant.
  */
@@ -45,6 +46,7 @@ export function useHouseholdData<Data>({ cacheKey, fetchData, messages, action }
   const [data, setData] = useState<Data | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const householdId = household?.id;
+  const refreshKey = useRefreshStore((state) => state.refreshKey);
 
   useFocusEffect(useCallback(() => {
     if (isHouseholdLoading) return undefined;
@@ -73,7 +75,7 @@ export function useHouseholdData<Data>({ cacheKey, fetchData, messages, action }
       setIsLoading(false);
     });
     return () => { isActive = false; };
-  }, [cacheKey, fetchData, householdId, isHouseholdLoading, isOnline, messages, setError]));
+  }, [cacheKey, fetchData, householdId, isHouseholdLoading, isOnline, messages, refreshKey, setError]));
 
   useEffect(() => {
     if (data && cacheKey) void saveOfflineSnapshot(cacheKey, data);

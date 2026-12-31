@@ -4,6 +4,7 @@ import {
   login as loginService,
   logout as logoutService,
 } from '../services/authService';
+import { updateTaskNotifications } from '../services/taskNotificationService';
 import type { User } from '../types/User';
 import { getErrorMessage } from '../utils/errors';
 
@@ -45,5 +46,9 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: async () => {
     await logoutService();
     set({ user: null, isAuthenticated: false, authError: null });
+    // Removes the reminders of the member who signed out from this device.
+    updateTaskNotifications().catch((error: unknown) => {
+      console.error('Unable to remove the planned notifications.', error);
+    });
   },
 }));

@@ -8,6 +8,7 @@ import { HouseholdShellProvider, useHouseholdShell } from '../../src/state/House
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { OfflineNotice } from '../../src/components/common/OfflineNotice';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
+import { useTaskNotifications } from '../../src/hooks/useTaskNotifications';
 
 export default function AppLayout() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -29,6 +30,7 @@ function AuthenticatedShell() {
   const user = useAuthStore((state) => state.user);
   const { household } = useHouseholdShell();
   const isOnline = useNetworkStatus();
+  useTaskNotifications(isOnline);
 
   return (
     <AppShell

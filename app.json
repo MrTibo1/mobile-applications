@@ -33,6 +33,15 @@
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
+      ],
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#2256D9",
+          "enableRemoteNotifications": false
+        }
       ]
     ],
     "experiments": {

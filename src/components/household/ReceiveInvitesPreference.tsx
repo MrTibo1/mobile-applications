@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Switch, StyleSheet, View } from 'react-native';
 import { getReceiveInvitesPreference, setReceiveInvitesPreference } from '../../services/householdService';
 import { reportNetworkFailure } from '../../hooks/useNetworkStatus';
 import { useOnlineAction } from '../../hooks/useOnlineAction';
 import { getErrorMessage } from '../../utils/errors';
-import { Text } from '../primitives/Text';
-import { colors } from '../../theme/colors';
+import { PreferenceSwitch } from '../common/PreferenceSwitch';
 
 export function ReceiveInvitesPreference() {
   const { isOnline, isBusy, error, setError, run } = useOnlineAction();
@@ -36,28 +34,13 @@ export function ReceiveInvitesPreference() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.row}>
-        <View style={styles.copy}>
-          <Text weight="bold">Receive household invitations</Text>
-          <Text size="sm" tone="muted">You can change this setting at any time.</Text>
-        </View>
-        <Switch
-          value={enabled}
-          onValueChange={handleChange}
-          disabled={isLoading || isBusy || !isOnline}
-          accessibilityLabel="Receive household invitations"
-          trackColor={{ false: colors.border, true: colors.primarySoft }}
-          thumbColor={enabled ? colors.primary : colors.surface}
-        />
-      </View>
-      {error ? <Text size="sm" tone="danger">{error}</Text> : null}
-    </View>
+    <PreferenceSwitch
+      label="Receive household invitations"
+      description="You can change this setting at any time."
+      value={enabled}
+      onChange={handleChange}
+      disabled={isLoading || isBusy || !isOnline}
+      error={error}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: { gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  copy: { flex: 1, gap: 4 },
-});

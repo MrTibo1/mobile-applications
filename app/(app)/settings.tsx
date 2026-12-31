@@ -8,6 +8,7 @@ import { Card } from '../../src/components/primitives/Card';
 import { AccountDetails } from '../../src/components/profile/AccountDetails';
 import { ProfileSummary } from '../../src/components/profile/ProfileSummary';
 import { UsernameForm } from '../../src/components/profile/UsernameForm';
+import { TaskNotificationsPreference } from '../../src/components/tasks/TaskNotificationsPreference';
 import { useHouseholdShell } from '../../src/state/HouseholdShellContext';
 import { useAuthStore } from '../../src/state/useAuthStore';
 
@@ -24,6 +25,7 @@ export default function SettingsScreen() {
       <ProfileSummary user={user} />
       <UsernameForm userId={user.id} />
       <AccountDetails user={user} household={household} />
+      <TaskNotificationsPreference />
       <Card>
         <ReceiveInvitesPreference />
       </Card>
