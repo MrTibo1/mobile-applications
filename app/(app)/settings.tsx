@@ -11,7 +11,7 @@ import { UsernameForm } from '../../src/components/profile/UsernameForm';
 import { useHouseholdShell } from '../../src/state/HouseholdShellContext';
 import { useAuthStore } from '../../src/state/useAuthStore';
 
-export default function ProfileScreen() {
+export default function SettingsScreen() {
   const user = useAuthStore((state) => state.user);
   const { household, isLoading } = useHouseholdShell();
 
@@ -20,7 +20,7 @@ export default function ProfileScreen() {
   return (
     <PageContainer safeArea={false}>
       <BackButton label="Overview" onPress={() => router.replace('/')} />
-      <PageHeading title="Profile" />
+      <PageHeading title="Settings" />
       <ProfileSummary user={user} />
       <UsernameForm userId={user.id} />
       <AccountDetails user={user} household={household} />

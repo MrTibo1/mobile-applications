@@ -35,11 +35,11 @@ export function HouseholdHeader({ householdName, userName }: HouseholdHeaderProp
         </View>
         <Pressable
           style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-          onPress={() => router.navigate('/profile' as Href)}
+          onPress={() => router.navigate('/settings' as Href)}
           accessibilityRole="button"
-          accessibilityLabel="Profile"
+          accessibilityLabel="Settings"
         >
-          <Icon name="person-circle-outline" size={28} color={colors.surface} />
+          <Icon name="settings-outline" color={colors.surface} />
         </Pressable>
         <Pressable
           style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}

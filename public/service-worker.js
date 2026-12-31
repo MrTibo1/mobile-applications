@@ -1,4 +1,4 @@
-const CACHE_NAME = 'household-pwa-v7';
+const CACHE_NAME = 'household-pwa-v8';
 const APP_SHELL = [
   '',
   'manifest.json',
@@ -15,7 +15,7 @@ const APP_ROUTES = [
   'stock/scan',
   'stock/locations',
   'household',
-  'profile',
+  'settings',
   'login',
   'register',
   '_sitemap',
