@@ -61,6 +61,8 @@ export interface Database {
           updated_by: string;
           is_completed: boolean;
           assigned_to: string | null;
+          repeat_interval: 'daily' | 'weekly' | 'monthly' | null;
+          repeated_from: number | null;
         };
         Insert: {
           id?: number;
@@ -71,6 +73,8 @@ export interface Database {
           updated_by: string;
           is_completed?: boolean;
           assigned_to?: string | null;
+          repeat_interval?: 'daily' | 'weekly' | 'monthly' | null;
+          repeated_from?: number | null;
         };
         Update: {
           id?: number;
@@ -81,6 +85,8 @@ export interface Database {
           updated_by?: string;
           is_completed?: boolean;
           assigned_to?: string | null;
+          repeat_interval?: 'daily' | 'weekly' | 'monthly' | null;
+          repeated_from?: number | null;
         };
         Relationships: [];
       };
@@ -186,6 +192,10 @@ export interface Database {
     };
     Views: Record<string, never>;
     Functions: {
+      set_task_completed: {
+        Args: { p_task_id: number; p_is_completed: boolean; p_next_deadline?: string };
+        Returns: undefined;
+      };
       adjust_stock_quantity: {
         Args: { p_item_id: number; p_change: number };
         Returns: number;

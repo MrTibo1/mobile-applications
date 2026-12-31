@@ -3,14 +3,19 @@ import { getHouseholdMembers, type HouseholdMember } from '../services/household
 import {
   createTask,
   deleteCompletedTasks,
+  deleteTask,
   dueDateToTimestamp,
   getTasks,
+  setTaskCompleted,
   updateTask,
   type HouseholdTask,
   type TaskChanges,
 } from '../services/taskService';
 import type { User } from '../types/User';
+import { toDateKey } from '../utils/date';
 import { getErrorMessage } from '../utils/errors';
+import type { RepeatInterval } from '../utils/repeat';
+import { filterTasks, type TaskFilter } from '../utils/taskFilters';
 import { useHouseholdData } from './useHouseholdData';
 import { useNewEntryDraft } from './useNewEntryDraft';
 import { reportNetworkFailure } from './useNetworkStatus';
@@ -25,9 +30,10 @@ interface SavedTasks {
 interface TaskDraftDetails {
   dueDate: string;
   assigneeId: string | null;
+  repeatInterval: RepeatInterval | null;
 }
 
-const EMPTY_DRAFT: TaskDraftDetails = { dueDate: '', assigneeId: null };
+const EMPTY_DRAFT: TaskDraftDetails = { dueDate: '', assigneeId: null, repeatInterval: null };
 
 const MESSAGES = {
   notSaved: 'No saved tasks are available. Connect to the internet to load tasks.',
@@ -66,6 +72,7 @@ export function useTasksController(user: User | null) {
   });
   const { pendingIds, applyChange } = useOptimisticChanges(action);
   const [members, setMembers] = useState<HouseholdMember[]>([]);
+  const [filter, setFilter] = useState<TaskFilter>('open');
   const [draftDetails, setDraftDetails] = useState(EMPTY_DRAFT);
   const [isDeletingCompleted, setIsDeletingCompleted] = useState(false);
 
@@ -86,13 +93,19 @@ export function useTasksController(user: User | null) {
   const findMemberName = (memberId: string | null): string | null =>
     members.find((member) => member.id === memberId)?.name ?? null;
 
-  const replaceTask = (task: HouseholdTask) => setData((current) => current && {
-    tasks: sortTasks(current.tasks.map((other) => other.id === task.id ? task : other)),
-  });
+  const updateTasks = (update: (tasks: HouseholdTask[]) => HouseholdTask[]) =>
+    setData((current) => current && { tasks: sortTasks(update(current.tasks)) });
+
+  const replaceTask = (task: HouseholdTask) =>
+    updateTasks((tasks) => tasks.map((other) => other.id === task.id ? task : other));
 
   /** Shows a change to a task at once, saves it, and restores the task when saving fails. */
-  const changeTask = async (task: HouseholdTask, changes: TaskChanges): Promise<boolean> => {
-    if (!household || !user) return false;
+  const applyTaskChange = async (
+    task: HouseholdTask,
+    changes: Partial<HouseholdTask>,
+    save: () => Promise<void>,
+  ): Promise<boolean> => {
+    if (!user) return false;
     const changedTask: HouseholdTask = {
       ...task,
       ...changes,
@@ -105,15 +118,46 @@ export function useTasksController(user: User | null) {
       id: task.id,
       show: () => replaceTask(changedTask),
       undo: () => replaceTask(task),
-      save: () => updateTask(household.id, task.id, changes),
+      save,
       reload,
       failureMessage: 'Unable to update task.',
     });
   };
 
+  const changeTask = async (task: HouseholdTask, changes: TaskChanges): Promise<boolean> => {
+    if (!household) return false;
+    return applyTaskChange(task, changes, () => updateTask(household.id, task.id, changes));
+  };
+
+  const handleToggleTask = (task: HouseholdTask) => {
+    const isCompleted = !task.isCompleted;
+    return applyTaskChange(task, { isCompleted }, () => setTaskCompleted(task, isCompleted));
+  };
+
+  /** Repeating needs a date to count from, so a task without one becomes due today. */
+  const handleRepeatChange = (task: HouseholdTask, repeatInterval: RepeatInterval | null) =>
+    changeTask(task, {
+      repeatInterval,
+      deadline: repeatInterval && !task.deadline ? dueDateToTimestamp(toDateKey(new Date())) : task.deadline,
+    });
+
+  const handleDeleteTask = async (task: HouseholdTask) => {
+    if (!household) return;
+    await applyChange({
+      id: task.id,
+      show: () => updateTasks((tasks) => tasks.filter((other) => other.id !== task.id)),
+      undo: () => updateTasks((tasks) => [...tasks, task]),
+      save: () => deleteTask(household.id, task.id),
+      reload,
+      failureMessage: 'Unable to delete task.',
+    });
+  };
+
+  /** Clearing the due date also stops a task from repeating. */
   const handleUpdateTaskDeadline = async (task: HouseholdTask, dueDate: string) => {
     try {
-      await changeTask(task, { deadline: dueDateToTimestamp(dueDate) });
+      const deadline = dueDateToTimestamp(dueDate);
+      await changeTask(task, deadline ? { deadline } : { deadline, repeatInterval: null });
     } catch (dateError) {
       setError(getErrorMessage(dateError, 'Enter a valid due date.'));
     }
@@ -126,6 +170,7 @@ export function useTasksController(user: User | null) {
         message,
         dueDate: draftDetails.dueDate,
         assignedTo: draftDetails.assigneeId,
+        repeatInterval: draftDetails.repeatInterval,
       });
       await refresh(reload);
     }, 'Unable to add task.');
@@ -142,19 +187,36 @@ export function useTasksController(user: User | null) {
     setIsDeletingCompleted(false);
   };
 
-  const newEntry = useNewEntryDraft({ save: saveNewTask, onReset: () => setDraftDetails(EMPTY_DRAFT) });
+  /** While looking at their own tasks, a member probably adds one for themselves. */
+  const resetDraftDetails = () => setDraftDetails({
+    ...EMPTY_DRAFT,
+    assigneeId: filter === 'mine' && user ? user.id : null,
+  });
+  const newEntry = useNewEntryDraft({ save: saveNewTask, onReset: resetDraftDetails });
+
+  const changeDraft = (changes: Partial<TaskDraftDetails>) =>
+    setDraftDetails((current) => ({ ...current, ...changes }));
+
+  const allTasks = data?.tasks ?? [];
 
   return {
     household,
-    tasks: data?.tasks ?? [],
+    tasks: allTasks,
+    filter,
+    setFilter,
+    visibleTasks: filterTasks(allTasks, filter, user?.id ?? ''),
     members,
     /** The task being typed at the end of the list. */
     draft: {
       ...newEntry,
       ...draftDetails,
       assigneeName: findMemberName(draftDetails.assigneeId),
-      setDueDate: (dueDate: string) => setDraftDetails((current) => ({ ...current, dueDate })),
-      setAssignee: (assigneeId: string | null) => setDraftDetails((current) => ({ ...current, assigneeId })),
+      setDueDate: (dueDate: string) => changeDraft(dueDate ? { dueDate } : { dueDate, repeatInterval: null }),
+      setAssignee: (assigneeId: string | null) => changeDraft({ assigneeId }),
+      setRepeatInterval: (repeatInterval: RepeatInterval | null) => changeDraft({
+        repeatInterval,
+        dueDate: repeatInterval && !draftDetails.dueDate ? toDateKey(new Date()) : draftDetails.dueDate,
+      }),
     },
     isOnline,
     isLoading,
@@ -163,7 +225,9 @@ export function useTasksController(user: User | null) {
     pendingTaskIds: pendingIds,
     error,
     handleEditTask: (task: HouseholdTask, message: string) => changeTask(task, { message: message.trim() }),
-    handleToggleTask: (task: HouseholdTask) => changeTask(task, { isCompleted: !task.isCompleted }),
+    handleToggleTask,
+    handleRepeatChange,
+    handleDeleteTask,
     handleAssigneeChange: (task: HouseholdTask, assignedTo: string | null) => changeTask(task, { assignedTo }),
     handleUpdateTaskDeadline,
     handleDeleteCompletedTasks,

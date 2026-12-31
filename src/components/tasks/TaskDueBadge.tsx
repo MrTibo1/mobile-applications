@@ -1,4 +1,5 @@
 import { daysFromToday, DUE_SOON_DAYS } from '../../utils/date';
+import { MutedText } from '../common/MutedText';
 import { Badge } from '../primitives/Badge';
 
 interface TaskDueBadgeProps {
@@ -14,11 +15,14 @@ function describeDueDate(daysLeft: number): string {
   return `Due in ${daysLeft} days`;
 }
 
+/** The due date: highlighted when it is close or has passed, otherwise just the date. */
 export function TaskDueBadge({ deadline, isCompleted }: TaskDueBadgeProps) {
-  if (!deadline || isCompleted) return null;
-
+  if (!deadline) return null;
   const daysLeft = daysFromToday(deadline);
-  if (daysLeft === null || daysLeft > DUE_SOON_DAYS) return null;
+  if (daysLeft === null) return null;
+  if (isCompleted || daysLeft > DUE_SOON_DAYS) {
+    return <MutedText size="sm">{new Date(deadline).toLocaleDateString()}</MutedText>;
+  }
 
   return <Badge label={describeDueDate(daysLeft)} variant={daysLeft < 0 ? 'error' : 'warning'} />;
 }

@@ -1,4 +1,5 @@
 import { parseDateKey } from '../utils/date';
+import { getNextDeadline, type RepeatInterval } from '../utils/repeat';
 import { getProfileNames, type NameLookup } from './profileService';
 import { getSupabaseClient } from './supabaseClient';
 import type { TableRow } from './tableRow';
@@ -15,10 +16,12 @@ export interface HouseholdTask {
   assignedTo: string | null;
   /** Display name of the assignee, or null when unassigned (Story_001). */
   assignedToName: string | null;
+  /** How often the task comes back after it is completed, or null when it does not repeat. */
+  repeatInterval: RepeatInterval | null;
 }
 
-/** The parts of a task a member can change. */
-export type TaskChanges = Partial<Pick<HouseholdTask, 'message' | 'deadline' | 'isCompleted' | 'assignedTo'>>;
+/** The parts of a task a member can change. Completing goes through `setTaskCompleted`. */
+export type TaskChanges = Partial<Pick<HouseholdTask, 'message' | 'deadline' | 'assignedTo' | 'repeatInterval'>>;
 
 export interface NewTask {
   message: string;
@@ -26,6 +29,8 @@ export interface NewTask {
   dueDate: string;
   /** Null creates an unassigned task (Story_002, BR-ASSIGN-006). */
   assignedTo: string | null;
+  /** A repeating task needs a due date. */
+  repeatInterval: RepeatInterval | null;
 }
 
 /** Postgres error code for a violated foreign key (here: assignee is not a household member). */
@@ -56,13 +61,14 @@ function mapTask(row: TableRow<'tasks'>, nameOf: NameLookup): HouseholdTask {
     updatedAt: row.updated_at,
     assignedTo: row.assigned_to,
     assignedToName: row.assigned_to && nameOf(row.assigned_to),
+    repeatInterval: row.repeat_interval,
   };
 }
 
 export async function getTasks(householdId: number): Promise<HouseholdTask[]> {
   const { data, error } = await getSupabaseClient()
     .from('tasks')
-    .select('id, household_id, message, deadline, is_completed, updated_by, updated_at, assigned_to')
+    .select('id, household_id, message, deadline, is_completed, updated_by, updated_at, assigned_to, repeat_interval, repeated_from')
     .eq('household_id', householdId)
     .order('is_completed', { ascending: true })
     .order('deadline', { ascending: true, nullsFirst: false })
@@ -90,6 +96,7 @@ export async function createTask(householdId: number, userId: string, task: NewT
     deadline: dueDateToTimestamp(task.dueDate),
     updated_by: userId,
     assigned_to: task.assignedTo,
+    repeat_interval: task.repeatInterval,
   });
   if (error) throw explainAssigneeError(error);
 }
@@ -104,12 +111,34 @@ export async function updateTask(householdId: number, taskId: number, changes: T
     .update({
       message: changes.message === undefined ? undefined : cleanTaskMessage(changes.message),
       deadline: changes.deadline,
-      is_completed: changes.isCompleted,
       assigned_to: changes.assignedTo,
+      repeat_interval: changes.repeatInterval,
     })
     .eq('id', taskId)
     .eq('household_id', householdId);
   if (error) throw explainAssigneeError(error);
+}
+
+/** Completing a repeating task also adds the next one; undoing that takes the next one back. */
+export async function setTaskCompleted(task: HouseholdTask, isCompleted: boolean): Promise<void> {
+  const nextDeadline = isCompleted && task.deadline && task.repeatInterval
+    ? getNextDeadline(task.deadline, task.repeatInterval)
+    : undefined;
+  const { error } = await getSupabaseClient().rpc('set_task_completed', {
+    p_task_id: task.id,
+    p_is_completed: isCompleted,
+    p_next_deadline: nextDeadline,
+  });
+  if (error) throw error;
+}
+
+export async function deleteTask(householdId: number, taskId: number): Promise<void> {
+  const { error } = await getSupabaseClient()
+    .from('tasks')
+    .delete()
+    .eq('id', taskId)
+    .eq('household_id', householdId);
+  if (error) throw error;
 }
 
 export async function deleteCompletedTasks(householdId: number): Promise<void> {

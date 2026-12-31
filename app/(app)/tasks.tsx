@@ -1,4 +1,5 @@
 import { AddNewListEntryButton } from '../../src/components/common/AddNewListEntryButton';
+import { ChoiceChips } from '../../src/components/common/ChoiceChips';
 import { DatePickerField } from '../../src/components/common/DatePickerField';
 import { FeedbackMessage } from '../../src/components/common/FeedbackMessage';
 import { ListGroup } from '../../src/components/common/ListGroup';
@@ -7,18 +8,22 @@ import { NewListEntryRow } from '../../src/components/common/NewListEntryRow';
 import { PageContainer } from '../../src/components/common/PageContainer';
 import { PageHeading } from '../../src/components/common/PageHeading';
 import { PageLoadingState } from '../../src/components/common/PageLoadingState';
+import { DeleteCompletedTasksButton } from '../../src/components/tasks/DeleteCompletedTasksButton';
 import { HouseholdTaskCard } from '../../src/components/tasks/HouseholdTaskCard';
-import { NewTaskAssignee } from '../../src/components/tasks/NewTaskAssignee';
-import { TaskDueSoonSummary } from '../../src/components/tasks/TaskDueSoonSummary';
-import { TaskListHeader } from '../../src/components/tasks/TaskListHeader';
+import { NewTaskDetails } from '../../src/components/tasks/NewTaskDetails';
+import { TaskSummary } from '../../src/components/tasks/TaskSummary';
 import { useTasksController } from '../../src/hooks/useTasksController';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { TASK_FILTERS } from '../../src/utils/taskFilters';
 
 export default function TasksScreen() {
   const user = useAuthStore((state) => state.user);
   const {
     household,
     tasks,
+    visibleTasks,
+    filter,
+    setFilter,
     members,
     draft,
     isOnline,
@@ -30,6 +35,8 @@ export default function TasksScreen() {
     handleEditTask,
     handleToggleTask,
     handleAssigneeChange,
+    handleRepeatChange,
+    handleDeleteTask,
     handleUpdateTaskDeadline,
     handleDeleteCompletedTasks,
   } = useTasksController(user);
@@ -45,19 +52,22 @@ export default function TasksScreen() {
 
   return (
     <PageContainer safeArea={false}>
-      <PageHeading title="Tasks" description="Shared to-do list for your household." />
-      <TaskDueSoonSummary tasks={tasks} currentUserId={user.id} />
+      <PageHeading title="Tasks" />
+      <TaskSummary tasks={tasks} currentUserId={user.id} />
+      <ChoiceChips accessibilityLabel="Show tasks" options={TASK_FILTERS} value={filter} onChange={setFilter} />
       <FeedbackMessage message={error} />
-      <TaskListHeader
-        completedTaskCount={tasks.filter((task) => task.isCompleted).length}
-        isDeletingCompleted={isDeletingCompleted}
-        disabled={!isOnline}
-        onDeleteCompleted={() => { void handleDeleteCompletedTasks(); }}
-      />
+      {filter === 'done' ? (
+        <DeleteCompletedTasksButton
+          completedTaskCount={visibleTasks.length}
+          isDeleting={isDeletingCompleted}
+          disabled={!isOnline}
+          onDelete={() => { void handleDeleteCompletedTasks(); }}
+        />
+      ) : null}
       <ListGroup>
-        {tasks.length === 0 ? (
-          <MutedText>No tasks yet. Add one to get started.</MutedText>
-        ) : tasks.map((task) => (
+        {visibleTasks.length === 0 ? (
+          <MutedText>No tasks here.</MutedText>
+        ) : visibleTasks.map((task) => (
           <HouseholdTaskCard
             key={task.id}
             task={task}
@@ -67,6 +77,8 @@ export default function TasksScreen() {
             onEdit={(message) => handleEditTask(task, message)}
             onDeadlineChange={(dueDate) => { void handleUpdateTaskDeadline(task, dueDate); }}
             onAssigneeChange={(assigneeId) => { void handleAssigneeChange(task, assigneeId); }}
+            onRepeatChange={(interval) => { void handleRepeatChange(task, interval); }}
+            onDelete={() => { void handleDeleteTask(task); }}
           />
         ))}
         {draft.isActive ? (
@@ -88,12 +100,14 @@ export default function TasksScreen() {
                 />
               )}
             />
-            <NewTaskAssignee
+            <NewTaskDetails
               members={members}
               assigneeId={draft.assigneeId}
               assigneeName={draft.assigneeName}
               disabled={!isOnline}
-              onChange={draft.setAssignee}
+              repeatInterval={draft.repeatInterval}
+              onAssigneeChange={draft.setAssignee}
+              onRepeatChange={draft.setRepeatInterval}
             />
           </>
         ) : null}
