@@ -12,7 +12,8 @@
 ## Checks
 - Typecheck passes.
 - The next due date was checked for daily, weekly and monthly tasks, missed turns, short months and the change to summer time.
-- Not checked yet: the screens with a signed-in account, and the flash on a phone.
+- Checked in the web version with the demo account: adding, completing, undoing and deleting a weekly task, the filters, deleting a shopping item, the settings screen, and the flash button with a simulated camera.
+- Not checked yet: the flash on a real phone, and two members completing the same task at once.
 
 ## Known limits
 - A monthly task on the 31st moves to the last day of a shorter month and then keeps that day.
