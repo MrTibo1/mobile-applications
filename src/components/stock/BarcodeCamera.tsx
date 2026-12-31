@@ -4,6 +4,8 @@ import { CameraView, PermissionStatus, useCameraPermissions, type BarcodeType } 
 import { FeedbackMessage } from '../common/FeedbackMessage';
 import { MutedText } from '../common/MutedText';
 import { StyledButton } from '../common/StyledButton';
+import { hasTorch } from '../../utils/torch';
+import { TorchButton } from './TorchButton';
 import { colors } from '../../theme/colors';
 import { radius } from '../../theme/shapes';
 
@@ -52,6 +54,8 @@ export function BarcodeCamera({ isPaused, onScanned }: BarcodeCameraProps) {
   const [permission, requestPermission] = useCameraPermissions();
   const [requestState, setRequestState] = useState<PermissionRequestState>('idle');
   const [cameraError, setCameraError] = useState('');
+  const [isTorchAvailable, setIsTorchAvailable] = useState(false);
+  const [isTorchOn, setIsTorchOn] = useState(false);
 
   const askPermission = async () => {
     setRequestState('waiting');
@@ -88,10 +92,15 @@ export function BarcodeCamera({ isPaused, onScanned }: BarcodeCameraProps) {
       <CameraView
         style={styles.camera}
         facing="back"
+        enableTorch={isTorchOn}
+        onCameraReady={() => setIsTorchAvailable(hasTorch())}
         barcodeScannerSettings={SCANNER_SETTINGS}
         onBarcodeScanned={isPaused ? undefined : ({ data }) => onScanned(data)}
         onMountError={() => setCameraError('The camera could not be started. Type the number instead.')}
       />
+      {isTorchAvailable ? (
+        <TorchButton isOn={isTorchOn} onToggle={() => setIsTorchOn((current) => !current)} />
+      ) : null}
     </View>
   );
 }
