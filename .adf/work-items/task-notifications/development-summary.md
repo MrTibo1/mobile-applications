@@ -22,7 +22,8 @@
 - Typecheck passes, and the web version builds without the notification packages.
 - The rules in `taskNotifications.ts` were checked with 17 cases: reminder times, month end, summer time, repeating tasks, and nothing announced twice.
 - On a real phone (Android 13, release build, 2026-12-31): the permission question, a reminder planned for 9:00 on the day before, the background check with the app closed, and the switch in the settings.
-- Not checked: a task assigned by another member, a reminder arriving, and tapping a notification.
+- Confirmed by the user on their phone: the notification for a newly assigned task arrives.
+- Not checked: a reminder arriving, and tapping a notification.
 
 ## Known limits
 - Reminders can arrive up to an hour after 9:00. An exact time needs an extra Android permission.
