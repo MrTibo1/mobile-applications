@@ -139,6 +139,15 @@ export async function createShoppingListItem(
   if (error) throw error;
 }
 
+export async function deleteShoppingListItem(listId: number, itemId: number): Promise<void> {
+  const { error } = await getSupabaseClient()
+    .from('shopping_list_items')
+    .delete()
+    .eq('id', itemId)
+    .eq('shopping_list_id', listId);
+  if (error) throw error;
+}
+
 /** Saves only the given changes. The database records who made the change and when. */
 export async function updateShoppingListItem(
   listId: number,

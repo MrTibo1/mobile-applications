@@ -32,6 +32,7 @@ export default function ShoppingListDetailScreen() {
     error,
     handleEditItem,
     handleToggleItem,
+    handleDeleteItem,
     reload,
   } = useShoppingListController(user, Number(id));
   const move = useMoveToStock(household?.id, reload);
@@ -64,6 +65,7 @@ export default function ShoppingListDetailScreen() {
             disabled={!isOnline || move.isBusy || pendingItemIds.has(item.id)}
             onToggle={() => { void handleToggleItem(item); }}
             onEdit={(name) => handleEditItem(item, name)}
+            onDelete={() => { void handleDeleteItem(item); }}
             onMoveToStock={() => { void move.startMove(item); }}
           />
         ))}

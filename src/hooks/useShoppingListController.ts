@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import {
   createShoppingListItem,
+  deleteShoppingListItem,
   getShoppingListDetails,
   updateShoppingListItem,
   type ShoppingListDetails,
@@ -47,12 +48,13 @@ export function useShoppingListController(user: User | null, listId: number) {
   });
   const { pendingIds, applyChange } = useOptimisticChanges(action);
 
-  const replaceItem = (item: ShoppingListItem) => setData((current) => current && {
-    list: {
-      ...current.list,
-      items: sortItems(current.list.items.map((other) => other.id === item.id ? item : other)),
-    },
-  });
+  const updateItems = (update: (items: ShoppingListItem[]) => ShoppingListItem[]) =>
+    setData((current) => current && {
+      list: { ...current.list, items: sortItems(update(current.list.items)) },
+    });
+
+  const replaceItem = (item: ShoppingListItem) =>
+    updateItems((items) => items.map((other) => other.id === item.id ? item : other));
 
   /** Shows a change to an item at once, saves it, and restores the item when saving fails. */
   const changeItem = (item: ShoppingListItem, changes: ShoppingListItemChanges): Promise<boolean> =>
@@ -63,6 +65,16 @@ export function useShoppingListController(user: User | null, listId: number) {
       save: () => updateShoppingListItem(listId, item.id, changes),
       reload,
       failureMessage: 'Unable to update shopping item.',
+    });
+
+  const handleDeleteItem = (item: ShoppingListItem): Promise<boolean> =>
+    applyChange({
+      id: item.id,
+      show: () => updateItems((items) => items.filter((other) => other.id !== item.id)),
+      undo: () => updateItems((items) => [...items, item]),
+      save: () => deleteShoppingListItem(listId, item.id),
+      reload,
+      failureMessage: 'Unable to delete shopping item.',
     });
 
   const saveNewItem = async (name: string): Promise<boolean> => {
@@ -84,6 +96,7 @@ export function useShoppingListController(user: User | null, listId: number) {
     error,
     handleEditItem: (item: ShoppingListItem, name: string) => changeItem(item, { name: name.trim() }),
     handleToggleItem: (item: ShoppingListItem) => changeItem(item, { isCompleted: !item.isCompleted }),
+    handleDeleteItem,
     reload,
   };
 }
