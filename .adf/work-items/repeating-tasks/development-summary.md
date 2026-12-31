@@ -1,0 +1,19 @@
+# Development summary: repeating-tasks
+
+## How repeating works
+- `tasks.repeat_interval` holds the choice and `tasks.repeated_from` links a task to the one before it (`supabase/migrations/20261231120000_repeating_tasks.sql`).
+- The app calculates the next due date in the member's own time zone (`src/utils/repeat.ts`).
+- The database function `set_task_completed` completes the task and adds the next one in a single step.
+
+## Tasks page
+- `src/utils/taskFilters.ts` is the only definition of overdue, due soon and the filters.
+- `ChoiceChips` is shared by the filters and the repeat choice.
+
+## Checks
+- Typecheck passes.
+- The next due date was checked for daily, weekly and monthly tasks, missed turns, short months and the change to summer time.
+- Not checked yet: the screens with a signed-in account, and the flash on a phone.
+
+## Known limits
+- A monthly task on the 31st moves to the last day of a shorter month and then keeps that day.
+- In a browser the flash button only shows when the browser can control the light.

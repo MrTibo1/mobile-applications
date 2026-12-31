@@ -17,11 +17,11 @@ Roadmap from `README.md` (state per README checkboxes):
 |---|---|
 | To-do: one-time tasks | Done |
 | To-do: assigned tasks | Built (leaving a household with assigned tasks is untested) |
-| To-do: repeating tasks | Open |
+| To-do: repeating tasks | Built (work item `repeating-tasks`) |
 | Shopping lists | Done |
-| Shopping lists: link to stock items | Open |
-| Stock management (barcode scanning) | Open |
-| Payment management (who owes whom) | Open |
+| Shopping lists: link to stock items | Done |
+| Stock management (barcode scanning) | Done |
+| Payment management (who owes whom) | Open, postponed by the user on 2026-12-31 |
 | Nice to have: reminders, receipt scanning | Open |
 
 Implemented features, seen in code:
